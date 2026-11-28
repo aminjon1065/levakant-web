@@ -14,7 +14,7 @@ export function Architecture() {
           <div className="ar-h rv">
             {' '}
             <div className="ey">
-              <b>{'09'}</b>
+              <b>{'02'}</b>
               <i></i>
               {t('architecture')}
             </div>{' '}

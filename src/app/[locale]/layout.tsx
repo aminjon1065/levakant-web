@@ -13,6 +13,7 @@ import '@/styles/40-v6.css';
 import '@/styles/50-v7.css';
 import '@/styles/60-v8-sales.css';
 import '@/styles/70-launch.css';
+import '@/styles/80-refine.css';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

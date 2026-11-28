@@ -15,7 +15,11 @@
     "data:build": "node tools/i18n/build-data.mjs",
     "test:visual": "playwright test --project=visual",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
-    "images": "node tools/images.mjs"
+    "images": "node tools/images.mjs",
+    "og": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/og.mjs",
+    "model": "node tools/model.mjs",
+    "stills": "node tools/sun-stills.mjs",
+    "sunrooms": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/sun-apartments.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

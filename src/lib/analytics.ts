@@ -11,6 +11,7 @@ export type AnalyticsEvent =
   | 'calc_open_from_card'
   | 'building_explode'
   | 'apartment_3d'
+  | 'apartment_day'
   | 'contact_click'
   | 'lead_submit'
   | 'lead_error'

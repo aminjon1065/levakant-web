@@ -52,19 +52,19 @@ export function Footer({ demo, cfg }: { demo: boolean; cfg: PublicConfig }) {
                   <a href="#trust">{t('developer')}</a>
                 </li>{' '}
                 <li>
-                  <a href="#price">{t('pricesInstalments')}</a>
+                  <a href="#building">{t('buildingIn3d')}</a>
                 </li>{' '}
                 <li>
                   <a href="#location">{t('location')}</a>
                 </li>{' '}
                 <li>
-                  <a href="#building">{t('buildingIn3d')}</a>
+                  <a href="#apartments">{t('apartments')}</a>
                 </li>{' '}
                 <li>
                   <a href="#commerce">{t('commercial')}</a>
                 </li>{' '}
                 <li>
-                  <a href="#apartments">{t('apartments')}</a>
+                  <a href="#price">{t('pricesInstalments')}</a>
                 </li>{' '}
                 <li>
                   <a href="#contact">{t('contact')}</a>

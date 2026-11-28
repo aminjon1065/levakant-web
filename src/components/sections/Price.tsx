@@ -5,6 +5,7 @@ import { Fragment, type ChangeEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { useShallow } from 'zustand/react/shallow';
 import { DemoTag } from '@/components/DemoTag';
+import { Roll } from '@/components/Roll';
 import { useSiteData } from '@/components/SiteProvider';
 import { waHref } from '@/lib/links';
 import { track } from '@/lib/analytics';
@@ -87,6 +88,8 @@ function usePriceVals() {
     })),
     pcResK: c.full ? t('resFull', { d: p.discountFull }) : t('resMonthly'),
     pcRes: n(c.monthly),
+    pcResN: Math.round(c.monthly),
+    locale,
     pcResU: c.full ? t('somoni') : t('somoniMonth'),
     pcPrice: n(c.price),
     pcDownSum: n(c.downSum),
@@ -130,12 +133,12 @@ export function Price() {
         {' '}
         <div className="wrap">
           {' '}
-          <div className="sh rv">
+          <div className="sh sh-x rv">
             {' '}
             <div>
               {' '}
               <div className="ey">
-                <b>{'02'}</b>
+                <b>{'06'}</b>
                 <i></i>
                 {t('pricesPayment')}
               </div>{' '}
@@ -237,7 +240,7 @@ export function Price() {
                 {' '}
                 <span className="lb">{v.pcResK}</span>{' '}
                 <b className="pc-m">
-                  {v.pcRes} <small>{v.pcResU}</small>
+                  <Roll value={v.pcResN} text={v.pcRes} locale={v.locale} /> <small>{v.pcResU}</small>
                 </b>{' '}
                 <dl className="led">
                   {' '}

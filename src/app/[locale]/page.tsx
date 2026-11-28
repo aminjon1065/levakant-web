@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react';
+import { AnchorGlide } from '@/components/AnchorGlide';
 import { NearMarker } from '@/components/NearMarker';
+import { QuietChrome } from '@/components/QuietChrome';
 import { SiteProvider } from '@/components/SiteProvider';
 import { About } from '@/components/sections/About';
 import { Apartments } from '@/components/sections/Apartments';
@@ -26,7 +28,11 @@ import { waHref } from '@/lib/links';
 import { nf } from '@/lib/format';
 import { allMin } from '@/lib/pricing';
 
-/** The one-page site. Section order and anchors follow the approved mockup. */
+/**
+ * The one-page site. Anchors are the mockup's; the order is the buyer's path (2026-11 audit):
+ * the house and its architecture first, then the building in 3D → floor → apartment → price, then trust,
+ * surroundings and contact.
+ */
 export default async function Page() {
   const locale = await getLocale();
   const { d, pricing, cfg, demo } = getSiteData(locale);
@@ -61,15 +67,15 @@ export default async function Page() {
         <Hero pxFrom={pxFrom} demo={demo} />
         <div className="rest">
           <About pxFrom={pxFrom} demo={demo} />
-          <Price />
+          <Architecture />
+          <Gallery />
           <Building />
           <Floorplan />
           <Apartments />
+          <Price />
           <Trust demo={demo} cfg={cfg} />
           <Lifestyle />
           <Location demo={demo} cfg={cfg} />
-          <Gallery />
-          <Architecture />
           <Commerce />
           <Contact />
           <Footer demo={demo} cfg={cfg} />
@@ -78,6 +84,8 @@ export default async function Page() {
         <Lightbox />
         <PlanZoom />
         <NearMarker />
+        <QuietChrome />
+        <AnchorGlide />
       </div>
     </SiteProvider>
   );

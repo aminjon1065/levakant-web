@@ -77,8 +77,11 @@ export function useExplorerVals() {
   const planOf = (k: string): PlanKey => (k === 'b' ? 'b' : d.floors.find((f) => f.k === k)!.plan);
   const onPlan = (plan: PlanKey, id: string) =>
     plan in d.P && d.P[plan as keyof typeof d.P].some((z) => z.id === id) ? id : '';
-  const go = (k: string) =>
-    set({ floor: k, exApt: onPlan(planOf(k), s.exApt), fpFlip: !s.fpFlip, op: s.ex ? true : s.op });
+  const go = (k: string) => {
+    const exApt = onPlan(planOf(k), s.exApt);
+    // (a cutaway stays open on the new floor only while its layout is there)
+    set({ floor: k, exApt, enter: s.enter && !!exApt, fpFlip: !s.fpFlip, op: s.ex ? true : s.op });
+  };
   const floors = d.floors.map((f) => ({
     n: f.n,
     t: f.t,
@@ -103,7 +106,7 @@ export function useExplorerVals() {
     b: [t('planComK'), t('planBS')],
   };
   const zonesOf = isRes ? d.P[plan] : [];
-  const zones = zonesOf.map((z) => {
+  const zones = zonesOf.map((z, zi) => {
     const on = z.id === s.exApt;
     return {
       cls: 'hz' + (on ? ' on' : ''),
@@ -118,7 +121,7 @@ export function useExplorerVals() {
       cy: pc(z.cy),
       area: L[z.id].as,
       aria: t('zoneAria', { title: L[z.id].title, area: L[z.id].as }),
-      pick: up({ exApt: z.id }),
+      pick: up({ exApt: z.id, exZi: zi }),
     };
   });
   const seen: Record<string, number> = {};
@@ -199,14 +202,24 @@ export function useExplorerVals() {
     cnt: seen[id] > 1 ? '×' + seen[id] : '',
     cls: 'chip' + (id === s.exApt ? ' on' : ''),
     on: tf(id === s.exApt),
-    pick: up({ exApt: id === s.exApt ? '' : id }),
+    pick: up({ exApt: id === s.exApt ? '' : id, exZi: -1, enter: s.enter && id !== s.exApt, dayM: -1, dayPlay: false }),
   }));
   const b3Types = fTypes.map((x) => ({
     ...x,
-    pick: () => set({ exApt: x._id === s.exApt ? '' : x._id, ex: true, op: true }),
+    pick: () =>
+      set({
+        exApt: x._id === s.exApt ? '' : x._id,
+        exZi: -1,
+        ex: true,
+        op: true,
+        // another layout in an open cutaway: the day goes on there, from its own best moment
+        enter: s.enter && x._id !== s.exApt,
+        dayM: -1,
+        dayPlay: false,
+      }),
   }));
   const toggleEx = s.ex
-    ? up({ ex: false, op: false })
+    ? up({ ex: false, op: false, enter: false })
     : () => {
         set({ ex: true, op: false, ...(s.view === 'top' ? { view: 'corner' as const, ry: near(-36), rx: -17 } : {}) });
         track('building_explode');
@@ -223,7 +236,7 @@ export function useExplorerVals() {
       v: s.ex ? t('stepExploded') : t('stepWhole'),
       cls: !s.ex ? 'on' : 'done',
       href: '#building',
-      pick: up({ ex: false, op: false }),
+      pick: up({ ex: false, op: false, enter: false }),
     },
     {
       no: '02',
@@ -303,11 +316,19 @@ export function useExplorerVals() {
     exHas: !!ex,
     exNone: !ex,
     b3Cls: 'b3' + (s.glB3 ? ' gl' : ''),
+    /** the live WebGL model is on screen (not the static scheme) */
+    live: s.glB3,
     canEnter: !!(s.glB3 && s.ex && s.op && ex && isRes),
     enterOn: tf(s.enter),
     enterCls: 'b3-in' + (s.enter ? ' on' : ''),
     enterLabel: s.enter ? t('enterExit') : t('enterIn'),
-    toggleEnter: up({ enter: !s.enter }),
+    // (the day in the cutaway starts over each time: its best moment, not playing)
+    toggleEnter: () => {
+      set({ enter: !s.enter, dayM: -1, dayPlay: false });
+      if (!s.enter) track('apartment_day', { layout: s.exApt });
+    },
+    /** the cutaway is on screen: the day's controls replace the explorer's time of day and views */
+    dayOn: !!(s.glB3 && s.enter && s.ex && s.op && ex && isRes),
     b3Note: s.glB3 ? t('noteGl') : t('noteStatic'),
     tods: (
       [

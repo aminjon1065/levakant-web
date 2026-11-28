@@ -38,6 +38,27 @@ test.describe('security @all', () => {
   });
 });
 
+test.describe('kept choices', () => {
+  test('favourites and the typed form survive a language switch and a reload', async ({ page }) => {
+    await page.goto('/ru');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#apartments .cl .lc').first().click();
+    await page.locator('#apartments').getByRole('button', { name: 'В избранное' }).click();
+    await page.locator('#f-name').fill('Анвар');
+    await page.locator('label[for=m2]').click();
+    await page.locator('.nav-r .lang button[lang=en]').click();
+    await expect(page).toHaveURL(/\/en/);
+    await expect(page.locator('#f-name')).toHaveValue('Анвар');
+    await expect(page.locator('#m2')).toBeChecked();
+    await expect(page.locator('#contact .pk-i')).toHaveCount(1);
+    await expect(page.locator('#apartments .cv-f .chip').first()).toHaveAttribute('aria-pressed', 'true');
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#f-name')).toHaveValue('Анвар');
+    await expect(page.locator('#contact .pk-i')).toHaveCount(1);
+  });
+});
+
 test.describe('shareable layouts and calculator link', () => {
   test('?apt= opens the layout; choices update the address; language switch keeps it', async ({ page }) => {
     await page.goto('/ru?apt=d13356');
@@ -68,7 +89,24 @@ test.describe('shareable layouts and calculator link', () => {
     await page.locator('#apartments .cl .lc').nth(2).click();
     await page.locator('#apartments .cv-f').getByRole('button', { name: 'Поделиться' }).click();
     await expect(page.locator('#apartments .cv-f p')).toHaveText('Ссылка на планировку скопирована.');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/ru\?apt=a5058#apartments$/);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/ru\/a\/a5058$/);
+  });
+
+  test('a share link has its own preview and opens the catalogue on the layout', async ({ page, request }) => {
+    // what a messenger's preview robot reads: the tags of the share page, no redirect
+    const res = await request.get('/en/a/b6709', { maxRedirects: 0 });
+    expect(res.status()).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('/og/en/apt-b6709.jpg'); // the card is in the language of the link
+    expect(html).toMatch(/<meta property="og:title" content="2-room, 67\.09 m² — LEVAKANT RESIDENCE"/);
+    expect(html).toMatch(/<meta name="robots" content="noindex, follow"/);
+    expect((await request.get('/og/en/apt-b6709.jpg')).status()).toBe(200);
+    // an unknown layout: the not-found page (noindex), no preview of its own
+    expect(await (await request.get('/ru/a/nope')).text()).not.toContain('/og/ru/apt-nope.jpg');
+    // what a person gets: the layout itself
+    await page.goto('/ru/a/b6709');
+    await expect(page).toHaveURL(/\/ru\?apt=b6709#apartments$/);
+    await expect(page.locator('#apartments .cv-h .n')).toContainText('67,09');
   });
 
   test('"Рассчитать рассрочку" puts the card layout into the calculator', async ({ page }) => {

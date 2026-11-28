@@ -18,7 +18,7 @@ export function Location({ demo, cfg }: { demo: boolean; cfg: PublicConfig }) {
             <div>
               {' '}
               <div className="ey">
-                <b>{'07'}</b>
+                <b>{'09'}</b>
                 <i></i>
                 {t('location')}
               </div>{' '}

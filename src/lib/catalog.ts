@@ -6,10 +6,12 @@ import { useShallow } from 'zustand/react/shallow';
 import { useSiteData } from '@/components/SiteProvider';
 import { focusLater, place, preFill, withFav } from './actions';
 import { track } from './analytics';
+import { PLAN_OF } from './building';
 import { a3Lt, a3Tf } from './drag';
 import { nf } from './format';
 import { m2Min, moOf, pxMin } from './pricing';
 import { favList, get, set, tf, up, useSite, type SiteState } from './store';
+import { faceSun, layoutFaces } from './sunFaces';
 import type { Layout } from './types';
 
 const pc = (v: number | string) => v + '%';
@@ -35,6 +37,7 @@ const PICK = (s: SiteState) => ({
   pz: s.pz,
   pzTop: s.pzTop,
   pzH: s.pzH,
+  b3St: s.b3St,
 });
 
 type Filters = Pick<SiteState, 'fT' | 'fA' | 'fF'>;
@@ -65,8 +68,10 @@ export function useCatalogVals() {
   const list = all.filter((l) => passes(l, s)).sort((a, b) => (s.sortDesc ? b.total - a.total : a.total - b.total));
   const sel = list.find((l) => l.id === s.apt) || list[0] || L[s.apt];
   const si = Math.max(0, list.indexOf(sel));
+  /** choosing a layout also puts it into the instalment calculator (the next section down the page) */
+  const choose = (id: string) => ({ apt: id, vFlip: !s.vFlip, vz: 0, rm: -1, pcApt: id, pcFl: L[id].fk[0] });
   const stepSel = (dir: number) => () => {
-    if (list.length) set({ apt: list[(si + dir + list.length) % list.length].id, vFlip: !s.vFlip, vz: 0, rm: -1 });
+    if (list.length) set(choose(list[(si + dir + list.length) % list.length].id));
   };
   const opts = (key: keyof Filters, arr: [string, string][]) =>
     arr.map(([val, label]) => {
@@ -92,7 +97,7 @@ export function useCatalogVals() {
     px: n(pxMin(d, p, l.id)),
     fav: favs.includes(l.id) ? 'on' : '',
     pick: () => {
-      set({ apt: l.id, vFlip: !s.vFlip, vz: 0, rm: -1 });
+      set(choose(l.id));
       track('layout_select', { layout: l.id });
     },
   }));
@@ -105,7 +110,7 @@ export function useCatalogVals() {
       sFl.push({
         n: fk === 'ph' ? t('phShort') : fk,
         aria: t('inBuildingAria', { floor: fk === 'ph' ? t('floorPh') : t('floorN', { n: fk }) }),
-        pick: up({ floor: fk, exApt: sel.id, ex: true, op: true, fpFlip: !s.fpFlip }),
+        pick: up({ floor: fk, exApt: sel.id, exZi: -1, ex: true, op: true, fpFlip: !s.fpFlip }),
       }),
     ),
   );
@@ -160,6 +165,15 @@ export function useCatalogVals() {
     pick: up({ apt: id, fT: 'all', fA: 'all', fF: 'all', am: 'd3', rm: -1, vz: 0, vFlip: !s.vFlip }),
   }));
   const rmR = rmi >= 0 ? rm3![rmi] : null;
+  // direct sun on the outer walls this layout has: hours a day in June, September and December
+  const faces = layoutFaces(d, sel.id);
+  const sunRows = faces.map((f) => ({
+    face: f,
+    n: faceSun(d, f, 'equinox')?.n ?? '',
+    jun: faceSun(d, f, 'summer')?.h ?? '',
+    sep: faceSun(d, f, 'equinox')?.h ?? '',
+    dec: faceSun(d, f, 'winter')?.h ?? '',
+  }));
   const addSel = withFav(sel.id);
   const pzKey = (e: KeyboardEvent) => {
     const vz = get().vz;
@@ -175,12 +189,6 @@ export function useCatalogVals() {
       ['2', t('optR2')],
       ['4', t('optR4')],
       ['ph', t('optPh')],
-    ]),
-    optA: opts('fA', [
-      ['all', t('optAny')],
-      ['s', t('optS')],
-      ['m', t('optM')],
-      ['l', t('optL')],
     ]),
     optF: opts('fF', [
       ['all', t('optAnyF')],
@@ -272,6 +280,29 @@ export function useCatalogVals() {
       set({ pcApt: sel.id, pcFl: sel.fk[0] });
       track('calc_open_from_card', { layout: sel.id });
     },
+    sunRows,
+    /** the live model can show a day in this apartment (not when 3D is off on this device) */
+    dayCan: !s.b3St.startsWith('off') && s.b3St !== 'error',
+    // "Один день в этой квартире": the building opens on a floor with this layout, in its cutaway
+    dayOpen: () => {
+      const cur = get().floor;
+      const here = sel.fk.includes(PLAN_OF[cur] as Layout['fk'][number]);
+      const floor = here ? cur : sel.fk[0] === 'typ' ? '5' : sel.fk[0] === 'f9' ? '9' : 'ph';
+      set({
+        floor,
+        exApt: sel.id,
+        exZi: -1,
+        ex: true,
+        op: true,
+        enter: true,
+        dayM: -1,
+        dayPlay: false,
+        fpFlip: !s.fpFlip,
+      });
+      track('apartment_day', { layout: sel.id, from: 'card' });
+    },
+    /** the layout stands at both ends of the building (mirrored): which end depends on the apartment */
+    sunBothEnds: faces.includes('west') && faces.includes('east'),
     selId: sel.id,
     shareText: t('shareText', { title: sel.title, area: sel.as }),
     sRm,

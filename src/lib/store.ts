@@ -1,6 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 
 /**
  * Page state shared by all interactive sections.
@@ -19,6 +20,12 @@ export interface SiteState {
   tod: 'day' | 'dusk' | 'night';
   floor: string;
   exApt: string;
+  /** which of the layout's places on the floor is shown in the cutaway: index of the zone on the plan, −1 — any */
+  exZi: number;
+  /** a day in the apartment (the cutaway): date, minute of the day (−1 — the best moment of that day), playing */
+  dayD: 'summer' | 'equinox' | 'winter';
+  dayM: number;
+  dayPlay: boolean;
   view: '' | 'front' | 'corner' | 'yard' | 'top';
   ex: boolean;
   op: boolean;
@@ -99,9 +106,14 @@ export const initialState: SiteState = {
   sunSt: '',
   force3d: false,
   enter: false,
-  tod: 'dusk',
+  // daylight first: in the live model the default corner view faces away from the low evening sun
+  tod: 'day',
   floor: '5',
   exApt: '',
+  exZi: -1,
+  dayD: 'equinox',
+  dayM: -1,
+  dayPlay: false,
   view: 'corner',
   ex: false,
   op: false,
@@ -162,7 +174,62 @@ export const initialState: SiteState = {
   pcTerm: 24,
 };
 
-export const useSite = create<SiteState>()(() => ({ ...initialState }));
+/**
+ * What the visitor has chosen or typed survives a reload and the language switch (which is a full page load):
+ * favourites, the calculation, the calculator settings and the enquiry form. Kept in sessionStorage — this tab
+ * only, gone when it closes; nothing is sent anywhere. Everything else (views, open panels) starts fresh.
+ */
+const KEPT = [
+  'fav',
+  'favCom',
+  'calc',
+  'pcApt',
+  'pcFl',
+  'pcDown',
+  'pcTerm',
+  'fName',
+  'fTel',
+  'fMsg',
+  'fApt',
+  'fMethod',
+  'fWants',
+] as const satisfies readonly (keyof SiteState)[];
+
+/** sessionStorage that never throws (private mode, blocked storage, server render): then nothing is kept. */
+const safeSession: StateStorage = {
+  getItem: (k) => {
+    try {
+      return sessionStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (k, v) => {
+    try {
+      sessionStorage.setItem(k, v);
+    } catch {
+      /* not kept */
+    }
+  },
+  removeItem: (k) => {
+    try {
+      sessionStorage.removeItem(k);
+    } catch {
+      /* nothing to remove */
+    }
+  },
+};
+
+export const useSite = create<SiteState>()(
+  persist(() => ({ ...initialState }), {
+    name: 'lv-state',
+    version: 1,
+    storage: createJSONStorage(() => safeSession),
+    partialize: (s) => Object.fromEntries(KEPT.map((k) => [k, s[k]])) as Partial<SiteState>,
+    // the server renders the defaults: restore after hydration (SiteProvider), never during it
+    skipHydration: true,
+  }),
+);
 
 /** setState, as in the mockup component. */
 export const set = (o: Partial<SiteState>) => useSite.setState(o);

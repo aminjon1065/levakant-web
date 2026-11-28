@@ -44,10 +44,18 @@ const WIDTHS: [number, number][] = [
 const CHANGED: Record<string, { why: string; dh: number }> = {
   top: { why: 'ДЕМО marks in the hero ledger', dh: 12 },
   about: { why: 'ДЕМО marks on price / instalments / completion', dh: 40 },
-  price: { why: 'ДЕМО marks, demo footnote, quote button label, "100 % — discount" hint', dh: 190 },
+  // 2026-11 audit, second pass: the three chapters (building, price, lifestyle) open with a display heading and the
+  // lead under it; method notes are collapsed. Not re-measured against the mockup, hence the wide margins.
+  building: { why: 'display heading, collapsed "about the model" note, no source tag over the canvas', dh: 160 },
+  lifestyle: { why: 'display heading, legend renumbered (playground last), collapsed sun method note', dh: 160 },
+  price: { why: 'ДЕМО marks, demo footnote, quote button label, "100 % — discount" hint; display heading', dh: 300 },
   floorplan: { why: 'plan scroll hint on narrow screens', dh: 70 },
-  apartments: { why: 'card: "Рассчитать рассрочку" row, "Поделиться" chip, ДЕМО mark on the price', dh: 60 },
-  trust: { why: 'documents "pending", draft developer address hidden, ДЕМО marks', dh: 260 },
+  // 2026-11 audit: no area filter, a row with sun hours in the card (+59 px at 1440, +23 px at 390 against the
+  // previous site)
+  apartments: { why: 'card: sun row, "Рассчитать рассрочку" row, "Поделиться" chip; two filter rows', dh: 130 },
+  // 2026-11 audit: the placeholder monogram is gone (−60 px at 1440, −190 px at 390 against the previous site);
+  // not re-measured against the mockup, hence the wide margin
+  trust: { why: 'documents "pending" with dates, no placeholder monogram, draft developer address hidden', dh: 460 },
   commerce: { why: 'ДЕМО mark on rates, plan scroll hint on narrow screens', dh: 70 },
   contact: { why: 'placeholder contacts removed, consent text, form status', dh: 170 },
 };

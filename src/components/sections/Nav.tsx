@@ -10,19 +10,19 @@ import { set, tf, up, useSite } from '@/lib/store';
 /** Section in view → highlighted nav item (mockup `spyMap`). */
 const SPY: Record<string, string> = {
   about: 'about',
-  price: 'price',
+  architecture: 'about',
+  gallery: 'about',
   building: 'apartments',
   floorplan: 'apartments',
   apartments: 'apartments',
+  price: 'price',
   trust: 'trust',
   lifestyle: 'location',
   location: 'location',
-  gallery: 'location',
-  architecture: 'commerce',
   commerce: 'commerce',
   contact: 'contact',
 };
-const NAV_KEYS = ['about', 'price', 'apartments', 'trust', 'location', 'commerce', 'contact'] as const;
+const NAV_KEYS = ['about', 'apartments', 'price', 'trust', 'location', 'commerce', 'contact'] as const;
 
 function useNavVals() {
   const s = useSite(useShallow((x) => ({ spy: x.spy, menu: x.menu })));
@@ -86,11 +86,11 @@ export function Nav() {
           <a className={v.nv.about} href="#about">
             {t('about')}
           </a>{' '}
-          <a className={v.nv.price} href="#price">
-            {t('prices')}
-          </a>{' '}
           <a className={v.nv.apartments} href="#apartments">
             {t('apartments')}
+          </a>{' '}
+          <a className={v.nv.price} href="#price">
+            {t('prices')}
           </a>{' '}
           <a className={v.nv.trust} href="#trust">
             {t('developer')}
@@ -135,28 +135,28 @@ export function Nav() {
             <div className="menu">
               {' '}
               <a className="m" href="#about" onClick={v.closeMenu}>
-                {t('about')} <small>{'01'}</small>
-              </a>{' '}
-              <a className="m" href="#price" onClick={v.closeMenu}>
-                {t('pricesInstalments')} <small>{'02'}</small>
+                {t('about')}
               </a>{' '}
               <a className="m" href="#building" onClick={v.closeMenu}>
-                {t('buildingIn3d')} <small>{'03'}</small>
+                {t('buildingIn3d')}
               </a>{' '}
               <a className="m" href="#apartments" onClick={v.closeMenu}>
-                {t('apartments')} <small>{'04'}</small>
+                {t('apartments')}
+              </a>{' '}
+              <a className="m" href="#price" onClick={v.closeMenu}>
+                {t('pricesInstalments')}
               </a>{' '}
               <a className="m" href="#trust" onClick={v.closeMenu}>
-                {t('developer')} <small>{'05'}</small>
+                {t('developer')}
               </a>{' '}
               <a className="m" href="#location" onClick={v.closeMenu}>
-                {t('location')} <small>{'07'}</small>
+                {t('location')}
               </a>{' '}
               <a className="m" href="#commerce" onClick={v.closeMenu}>
-                {t('commercial')} <small>{'10'}</small>
+                {t('commercial')}
               </a>{' '}
               <a className="m" href="#contact" onClick={v.closeMenu}>
-                {t('contact')} <small>{'11'}</small>
+                {t('contact')}
               </a>{' '}
               <div
                 style={{

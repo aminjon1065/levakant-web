@@ -33,7 +33,7 @@ export function Gallery() {
           <div>
             {' '}
             <div className="ey">
-              <b>{'08'}</b>
+              <b>{'03'}</b>
               <i></i>
               {t('gallery')}
             </div>{' '}

@@ -1,7 +1,8 @@
 'use client';
 
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, type ReactNode } from 'react';
 import type { PublicConfig } from '@/lib/config';
+import { useSite } from '@/lib/store';
 import type { Pricing, SiteData } from '@/lib/types';
 
 interface Ctx {
@@ -16,8 +17,25 @@ interface Ctx {
 
 const SiteCtx = createContext<Ctx | null>(null);
 
+/**
+ * Brings back what the visitor chose in this tab (favourites, calculation, typed form).
+ * A layout effect: it runs after hydration but before every ordinary effect of the page — the first `set()` from
+ * any section would otherwise save the defaults over the kept state.
+ */
+function RestoreKept() {
+  useLayoutEffect(() => {
+    void useSite.persist.rehydrate();
+  }, []);
+  return null;
+}
+
 export function SiteProvider({ children, ...value }: Ctx & { children: ReactNode }) {
-  return <SiteCtx.Provider value={value}>{children}</SiteCtx.Provider>;
+  return (
+    <SiteCtx.Provider value={value}>
+      <RestoreKept />
+      {children}
+    </SiteCtx.Provider>
+  );
 }
 
 export function useSiteData() {

@@ -129,6 +129,10 @@ function useContactVals() {
           sName: name,
           sTel: tel,
           sMethod: x.fMethod ? methodLabel(x.fMethod) : t('notSelected'),
+          // delivered: the typed contact details need not stay in this tab's storage any longer
+          fName: '',
+          fTel: '',
+          fMsg: '',
         });
         return;
       }
@@ -176,6 +180,7 @@ function useContactVals() {
 
 export function Contact() {
   const t = useTranslations('contact');
+  const tm = useTranslations('mcta');
   const { cfg, locale } = useSiteData();
   const v = useContactVals();
   const f = useSite(
@@ -537,10 +542,22 @@ export function Contact() {
                       <dt>{t('interest')}</dt>
                       <dd>{v.sPicks}</dd>
                     </div>{' '}
+                    {hours && (
+                      <div>
+                        <dt>{t('openingHours')}</dt>
+                        <dd>{hours}</dd>
+                      </div>
+                    )}
                   </dl>{' '}
                   <p className="mt" style={{ fontSize: '13px' }}>
                     {t('aManagerWillReply')}
                   </p>{' '}
+                  {/* no need to wait for the call back: a verified WhatsApp number opens a real chat right away */}
+                  {wa && (
+                    <a className="btn b-line" href={wa} target="_blank" rel="noopener noreferrer">
+                      {tm('messageOnWhatsapp')}
+                    </a>
+                  )}
                   <button className="lk" type="button" onClick={v.resetForm}>
                     {t('newEnquiry')}
                   </button>{' '}

@@ -1,5 +1,5 @@
 // Generated from levakant-source/src/main.html <!--s:trust--> — hand-maintained from here on.
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ActionLink } from '@/components/ActionLink';
 import { DemoTag } from '@/components/DemoTag';
 import type { PublicConfig } from '@/lib/config';
@@ -10,6 +10,8 @@ import { waHref } from '@/lib/links';
  * ("pending", or "on request" for a document that exists but is not published) styled apart from the link.
  */
 function DocStatus({ url, label }: { url: string | null; label: string }) {
+  // (an unpublished document is a quiet line of text with the expected date where the schedule gives one —
+  // see .dc span.st in 80-refine.css; only a real PDF looks like a button)
   return url ? (
     <a className="st" href={url} target="_blank" rel="noopener noreferrer">
       {'PDF'}
@@ -21,6 +23,10 @@ function DocStatus({ url, label }: { url: string | null; label: string }) {
 
 export function Trust({ demo, cfg }: { demo: boolean; cfg: PublicConfig }) {
   const t = useTranslations('trust');
+  const locale = useLocale() as 'ru' | 'tg' | 'en';
+  const legal = cfg.developerLegal[locale];
+  // the permit and the state review are the current step of the schedule below: say when they are due
+  const dueWithPermit = t('pendingBy', { when: t('q42026') });
   const waVideo = waHref(cfg, t('waVideo'));
   return (
     <>
@@ -34,7 +40,7 @@ export function Trust({ demo, cfg }: { demo: boolean; cfg: PublicConfig }) {
             <div>
               {' '}
               <div className="ey">
-                <b>{'05'}</b>
+                <b>{'07'}</b>
                 <i></i>
                 {t('developer')}
               </div>{' '}
@@ -48,9 +54,6 @@ export function Trust({ demo, cfg }: { demo: boolean; cfg: PublicConfig }) {
             {' '}
             <div className="tr-p rv">
               {' '}
-              <div className="tr-ph">
-                <span className="sf">{t('am')}</span>
-              </div>{' '}
               <div className="tr-pt">
                 {' '}
                 <span className="lb">{t('developer')}</span> <b className="sf">{t('akaiMuMin')}</b>{' '}
@@ -62,11 +65,18 @@ export function Trust({ demo, cfg }: { demo: boolean; cfg: PublicConfig }) {
                 )}{' '}
                 <dl className="led">
                   {' '}
+                  {legal && (
+                    <div>
+                      <dt>{t('legalEntity')}</dt>
+                      <dd>{legal}</dd>
+                    </div>
+                  )}
                   <div>
                     <dt>{t('design')}</dt>
                     <dd>{t('arkhitekturaIDizainLlc')}</dd>
                   </div>{' '}
                 </dl>{' '}
+                <p className="tr-x tr-adv">{t('adviceForAnyBuyer')}</p>
               </div>{' '}
             </div>{' '}
             <div className="tr-d rv">
@@ -87,14 +97,14 @@ export function Trust({ demo, cfg }: { demo: boolean; cfg: PublicConfig }) {
                     <b>{t('buildingPermit')}</b>
                     <span>{t('confirmsTheConstructionIs')}</span>
                   </div>
-                  <DocStatus url={cfg.docs.permit} label={t('pending')} />
+                  <DocStatus url={cfg.docs.permit} label={dueWithPermit} />
                 </li>{' '}
                 <li>
                   <div>
                     <b>{t('stateDesignReview')}</b>
                     <span>{t('theDesignIsChecked')}</span>
                   </div>
-                  <DocStatus url={cfg.docs.expertise} label={t('pending')} />
+                  <DocStatus url={cfg.docs.expertise} label={dueWithPermit} />
                 </li>{' '}
                 <li>
                   <div>
@@ -114,7 +124,6 @@ export function Trust({ demo, cfg }: { demo: boolean; cfg: PublicConfig }) {
                   <DocStatus url={cfg.docs.contract} label={t('pending')} />
                 </li>{' '}
               </ul>{' '}
-              <p className="tr-x">{t('adviceForAnyBuyer')}</p>{' '}
             </div>{' '}
           </div>{' '}
           <div className="tl rv">

@@ -19,3 +19,5 @@ const fmt = (locale: string, digits: number) => {
 export const nf = (locale: string, v: number) => fmt(locale, 0).format(Math.round(v));
 /** Area with two decimals: "35,12" / "35.12". */
 export const area = (locale: string, v: number) => fmt(locale, 2).format(v);
+/** One decimal: "4,3" / "4.3". */
+export const nf1 = (locale: string, v: number) => fmt(locale, 1).format(v);

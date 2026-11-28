@@ -29,6 +29,17 @@ export function Hero({ pxFrom, demo }: { pxFrom: string; demo: boolean }) {
                 <span>{'T'}</span>
               </div>
             </div>{' '}
+            {/* the same word as a thin outline in front of the building: the name stays readable where the house covers it */}
+            <div className="h-wm2 h-wo2">
+              <span>{'L'}</span>
+              <span>{'E'}</span>
+              <span>{'V'}</span>
+              <span>{'A'}</span>
+              <span>{'K'}</span>
+              <span>{'A'}</span>
+              <span>{'N'}</span>
+              <span>{'T'}</span>
+            </div>{' '}
           </div>{' '}
           <div className="h-shade"></div>{' '}
           <div className="wrap h-in">
@@ -41,13 +52,13 @@ export function Hero({ pxFrom, demo }: { pxFrom: string; demo: boolean }) {
               </div>{' '}
               <h1 className="h1">
                 <span>
-                  <i>{t('newLevelOfLiving')}</i>
+                  <i>{t('line1')}</i>
                 </span>
                 <span>
-                  <i>{t('centralLevakant')}</i>
+                  <i>{t('line2')}</i>
                 </span>
                 <span>
-                  <i>{t('homeForYourFamily')}</i>
+                  <i>{t('line3')}</i>
                 </span>
               </h1>{' '}
               <p className="h-sub">

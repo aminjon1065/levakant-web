@@ -7,7 +7,7 @@ const go = async (page: Page, path = '/ru') => {
 };
 
 test.describe('page structure @all', () => {
-  test('sections and anchors in mockup order', async ({ page }) => {
+  test('sections and anchors in the order of the buyer’s path', async ({ page }) => {
     await go(page);
     const ids = await page
       .locator('#lr-root [id]')
@@ -18,15 +18,15 @@ test.describe('page structure @all', () => {
             [
               'top',
               'about',
-              'price',
+              'architecture',
+              'gallery',
               'building',
               'floorplan',
               'apartments',
+              'price',
               'trust',
               'lifestyle',
               'location',
-              'gallery',
-              'architecture',
               'commerce',
               'contact',
             ].includes(id),
@@ -35,15 +35,15 @@ test.describe('page structure @all', () => {
     expect(ids).toEqual([
       'top',
       'about',
-      'price',
+      'architecture',
+      'gallery',
       'building',
       'floorplan',
       'apartments',
+      'price',
       'trust',
       'lifestyle',
       'location',
-      'gallery',
-      'architecture',
       'commerce',
       'contact',
     ]);
@@ -121,7 +121,7 @@ test.describe('catalogue', () => {
     await sec.getByRole('button', { name: /^Сбросить$/ }).click();
     await expect(sec.locator('.cl .lc')).toHaveCount(18);
     await sec.getByRole('button', { name: /^4-комн\./ }).click();
-    await expect(sec.getByRole('button', { name: /^до 50/ })).toBeDisabled();
+    await expect(sec.getByRole('button', { name: /^2–8/ })).toBeDisabled(); // the 4-room layout exists on the attic level only
     await sec.getByRole('button', { name: /^Площадь ↑/ }).click();
     await expect(sec.getByRole('button', { name: 'Площадь ↓ — сортировка по убыванию' })).toBeVisible();
   });
@@ -167,6 +167,8 @@ test.describe('catalogue', () => {
       if (view === 'top') {
         await sec.getByRole('button', { name: 'Сверху' }).click();
         await expect(sec.getByRole('button', { name: 'Сверху' })).toHaveAttribute('aria-pressed', 'true');
+        // the click may have scrolled the page (the view buttons sit above the model, next to the sticky bar)
+        await page.locator('#q3').scrollIntoViewIfNeeded();
       }
       await page.waitForTimeout(800); // camera transition
       const n = await rooms.count();
@@ -316,11 +318,12 @@ test.describe('launch content rules @all', () => {
     await expect(page.locator('.waf, .mcta .wa')).toHaveCount(0); // WhatsApp only with a verified number
     await expect(page.locator('#trust .dc .st')).toHaveText([
       'По запросу',
-      'Ожидается',
-      'Ожидается',
+      'Ожидается · IV кв. 2026', // permit and state review: the current step of the construction schedule
+      'Ожидается · IV кв. 2026',
       'Ожидается',
       'Ожидается',
     ]);
+    await expect(page.locator('#trust .tr-ph')).toHaveCount(0); // no placeholder in place of the developer's portrait
     // without a published PDF no status is styled like the gold PDF link
     await expect(page.locator('#trust .dc .st.ok, #trust .dc a.st')).toHaveCount(0);
     await expect(page.locator('#trust .tr-q')).toHaveCount(0); // draft address of the developer

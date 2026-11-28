@@ -4,6 +4,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { DemoTag } from '@/components/DemoTag';
+import { Method } from '@/components/Method';
 import { Pic } from '@/components/Pic';
 import { useSiteData } from '@/components/SiteProvider';
 import { useCatalogVals } from '@/lib/catalog';
@@ -15,7 +16,7 @@ import { get, set, useSite } from '@/lib/store';
 export function Apartments() {
   const t = useTranslations('apartments');
   const v = useCatalogVals();
-  const { demo, d } = useSiteData();
+  const { demo, d, locale } = useSiteData();
   useDragRotate('q3');
   const [shared, setShared] = useState(false);
   // shareable link to a layout: ?apt=<id> opens the catalogue on it; explicit choices update the address
@@ -36,9 +37,8 @@ export function Apartments() {
     window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
   }, [apt]);
   const share = async () => {
-    const u = new URL(window.location.href);
-    u.searchParams.set('apt', v.selId);
-    u.hash = 'apartments';
+    // the share page of the layout: it has its own link preview and opens the catalogue on this layout
+    const u = new URL(`/${locale}/a/${v.selId}`, window.location.origin);
     track('layout_share', { layout: v.selId });
     try {
       if (navigator.share) {
@@ -78,7 +78,7 @@ export function Apartments() {
             <div>
               {' '}
               <div className="ey">
-                <b>{'04'}</b>
+                <b>{'05'}</b>
                 <i></i>
                 {t('apartments')}
               </div>{' '}
@@ -95,19 +95,6 @@ export function Apartments() {
               <span className="lb">{t('type')}</span>{' '}
               <div className="chips">
                 {v.optT.map((o, i) => (
-                  <Fragment key={i}>
-                    <button className={o.cls} onClick={o.pick} aria-pressed={o.on} disabled={!!o.off}>
-                      {o.label} <small>{o.cnt}</small>
-                    </button>
-                  </Fragment>
-                ))}
-              </div>{' '}
-            </div>{' '}
-            <div>
-              {' '}
-              <span className="lb">{t('areaM')}</span>{' '}
-              <div className="chips">
-                {v.optA.map((o, i) => (
                   <Fragment key={i}>
                     <button className={o.cls} onClick={o.pick} aria-pressed={o.on} disabled={!!o.off}>
                       {o.label} <small>{o.cnt}</small>
@@ -434,9 +421,9 @@ export function Apartments() {
                           <span>{t('technicalPlan')}</span>{' '}
                         </div>{' '}
                       </div>{' '}
-                      <p className="q3-c">
-                        <b>{t('illustrativeModel')}</b> {t('wallsAndFurnitureCome')}
-                      </p>{' '}
+                      <Method className="q3-c" title={t('illustrativeModel')}>
+                        {t('wallsAndFurnitureCome')}
+                      </Method>{' '}
                     </>
                   )}{' '}
                   {v.no3 && (
@@ -542,6 +529,46 @@ export function Apartments() {
                     </>
                   )}{' '}
                 </div>{' '}
+              </div>{' '}
+              <div className="cs">
+                <table>
+                  <caption>{t('sunTitle')}</caption>
+                  <thead>
+                    <tr>
+                      <td></td>
+                      <th scope="col">{t('sunJun')}</th>
+                      <th scope="col">{t('sunSep')}</th>
+                      <th scope="col">{t('sunDec')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {v.sunRows.map((r) => (
+                      <tr key={r.face}>
+                        <th scope="row">{r.n}</th>
+                        <td>{r.jun}</td>
+                        <td>{r.sep}</td>
+                        <td>{r.dec}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {v.sunBothEnds && <p>{t('sunEnds')}</p>}
+                <div className="cs-l">
+                  {v.dayCan && (
+                    <a className="lk" href="#building" onClick={v.dayOpen}>
+                      {t('dayOpen')}{' '}
+                      <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true">
+                        <path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" strokeWidth="1.3"></path>
+                      </svg>
+                    </a>
+                  )}
+                  <a className="lk" href="#sun">
+                    {t('sunShow')}{' '}
+                    <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true">
+                      <path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" strokeWidth="1.3"></path>
+                    </svg>
+                  </a>
+                </div>
               </div>{' '}
               <div className="cv-px">
                 <span className="lb">{t('price')}</span>

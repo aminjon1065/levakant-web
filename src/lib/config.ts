@@ -28,6 +28,8 @@ export interface PublicConfig {
   constructionChannelUrl: string | null;
   /** the developer's address is a draft until the developer approves it */
   developerQuoteApproved: boolean;
+  /** registered name and registration details of the developer's legal entity (shown only when set) */
+  developerLegal: Localized;
 }
 
 const env = (k: string) => {
@@ -94,5 +96,6 @@ export function getPublicConfig(): PublicConfig {
     privacyUrl: url('PRIVACY_POLICY_URL'),
     constructionChannelUrl: url('CONSTRUCTION_CHANNEL_URL'),
     developerQuoteApproved: env('DEVELOPER_QUOTE_APPROVED') === '1',
+    developerLegal: localized('DEVELOPER_LEGAL'),
   };
 }

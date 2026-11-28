@@ -3,6 +3,7 @@
 
 import { Fragment, useEffect, useRef, type ChangeEvent } from 'react';
 import { useTranslations } from 'next-intl';
+import { Method } from '@/components/Method';
 import { Pic } from '@/components/Pic';
 import { Stage3DStatus } from '@/components/Stage3DStatus';
 import { useShallow } from 'zustand/react/shallow';
@@ -101,12 +102,12 @@ export function Lifestyle() {
         {' '}
         <div className="wrap">
           {' '}
-          <div className="sh rv">
+          <div className="sh sh-x rv">
             {' '}
             <div>
               {' '}
               <div className="ey">
-                <b>{'06'}</b>
+                <b>{'08'}</b>
                 <i></i>
                 {t('surroundings')}
               </div>{' '}
@@ -130,13 +131,13 @@ export function Lifestyle() {
                   {'2'}
                 </span>{' '}
                 <span className="pin" style={{ left: '39.5%', top: '83%' }}>
-                  {'4'}
+                  {'3'}
                 </span>{' '}
                 <span className="pin" style={{ left: '57%', top: '64.5%' }}>
-                  {'5'}
+                  {'4'}
                 </span>{' '}
                 <span className="pin" style={{ left: '40%', top: '14%' }}>
-                  {'6'}
+                  {'5'}
                 </span>{' '}
               </div>{' '}
             </figure>{' '}
@@ -161,21 +162,13 @@ export function Lifestyle() {
               <li>
                 <b>{'3'}</b>
                 <div>
-                  <h3>{t('playground')}</h3>
-                  <p>{t('aPlaygroundInThe')}</p>
-                </div>
-                <span className="tag">{t('sitePlan')}</span>
-              </li>{' '}
-              <li>
-                <b>{'4'}</b>
-                <div>
                   <h3>{t('pedestrianAreas')}</h3>
                   <p>{t('pavedWalkwaysAndStreet')}</p>
                 </div>
                 <span className="tag">{t('rendering')}</span>
               </li>{' '}
               <li>
-                <b>{'5'}</b>
+                <b>{'4'}</b>
                 <div>
                   <h3>{t('retailServices')}</h3>
                   <p>{t('twoLowerLevelsShops')}</p>
@@ -183,12 +176,21 @@ export function Lifestyle() {
                 <span className="tag">{t('design')}</span>
               </li>{' '}
               <li>
-                <b>{'6'}</b>
+                <b>{'5'}</b>
                 <div>
                   <h3>{t('solarPanels')}</h3>
                   <p>{t('panelsOnTheRoof')}</p>
                 </div>
                 <span className="tag">{t('rendering')}</span>
+              </li>{' '}
+              {/* not in this view, so it has no number on the picture */}
+              <li className="li-off">
+                <b aria-hidden="true">{'—'}</b>
+                <div>
+                  <h3>{t('playground')}</h3>
+                  <p>{t('aPlaygroundInThe')}</p>
+                </div>
+                <span className="tag">{t('sitePlan')}</span>
               </li>{' '}
             </ol>{' '}
           </div>{' '}
@@ -319,7 +321,9 @@ export function Lifestyle() {
                     </Fragment>
                   ))}{' '}
                 </div>{' '}
-                <p className="sun-x">{t('shadowsAreCalculatedOn')}</p>{' '}
+                <Method className="sun-x" title={t('sunHow')}>
+                  {t('shadowsAreCalculatedOn')}
+                </Method>{' '}
               </div>{' '}
             </div>{' '}
           </div>{' '}

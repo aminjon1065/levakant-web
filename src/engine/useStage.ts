@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { useSiteData } from '@/components/SiteProvider';
 import { get, set, useSite, type SiteState } from '@/lib/store';
 import { can3D } from './capability';
@@ -12,9 +12,14 @@ const exploreState = (s: SiteState): Partial<StageState> => ({
   open: s.ex && s.op,
   floor: s.floor,
   apt: s.exApt,
+  zone: s.exZi,
   enter: !!(s.enter && s.ex && s.op && s.exApt),
   view: s.view,
   tod: s.tod,
+  // a day in the apartment (until its best moment is known — mid-afternoon)
+  date: s.dayD,
+  minutes: s.dayM >= 0 ? s.dayM : 15 * 60,
+  play: s.dayPlay && s.enter,
 });
 /**
  * Push state to the engine after the next paint: the clicked control repaints immediately and the
@@ -55,6 +60,8 @@ const sunState = (s: SiteState): Partial<StageState> => ({
 export function useStage(canvas: RefObject<HTMLCanvasElement | null>, mode: 'explore' | 'sun') {
   const { d } = useSiteData();
   const force = useSite((s) => s.force3d);
+  /** the live stage, for controls that talk to the camera directly (zoom buttons); null while the scheme is static */
+  const live = useRef<Stage | null>(null);
   useEffect(() => {
     const cv = canvas.current;
     const stKey = mode === 'explore' ? 'b3St' : 'sunSt';
@@ -74,6 +81,7 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, mode: 'exp
       unsub();
       stage?.dispose();
       stage = null;
+      live.current = null;
       set({ [glKey]: false, [stKey]: 'error' } as Partial<SiteState>);
     };
     const start = async () => {
@@ -92,6 +100,9 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, mode: 'exp
           plans: { typ: d.P.typ, f9: d.P.f9, ph: d.P.ph },
           planImgs: d.gl.planImgs,
           rooms: d.gl.rooms,
+          dayRange: (k) => [d.sun[k].riseM, d.sun[k].setM],
+          onTime: (m) => set({ dayM: m }),
+          onZone: (i) => set({ exZi: i }),
           onFirstFrame: () => set({ glB3: true, b3St: 'ready' }),
           // click on a floor of the model (mockup `pick3`)
           onFloor: (k) => {
@@ -102,11 +113,12 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, mode: 'exp
             const has = zones.some((z) => z.id === s.exApt);
             set({ floor: k, ex: true, op: true, enter: false, exApt: has ? s.exApt : '', fpFlip: !s.fpFlip });
           },
-          onApt: (id) => set({ exApt: id, enter: false }),
+          onApt: (id, zone) => set({ exApt: id, exZi: zone, enter: false }),
           onFree: () => {
             if (get().view) set({ view: '' });
           },
         });
+        live.current = stage;
         stage.set(exploreState(get()));
         const push = afterPaint(() => stage?.set(exploreState(get())));
         const off = useSite.subscribe(push);
@@ -125,6 +137,7 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, mode: 'exp
           },
           onTime: (m) => set({ sunM: m }),
         });
+        live.current = stage;
         stage.set(sunState(get()));
         const push = afterPaint(() => stage?.set(sunState(get())));
         const off = useSite.subscribe(push);
@@ -139,6 +152,11 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, mode: 'exp
     const onKey = (e: KeyboardEvent) => {
       if (!stage || e.target !== keyTarget) return;
       if (mode === 'explore' && !get().glB3) return;
+      if (e.key === '+' || e.key === '=' || e.key === '-') {
+        e.preventDefault();
+        stage.zoomBy(e.key === '-' ? 1.2 : 1 / 1.2);
+        return;
+      }
       const k = (
         { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] } as Record<string, number[]>
       )[e.key];
@@ -164,7 +182,9 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, mode: 'exp
       io.disconnect();
       unsub();
       stage?.dispose();
+      live.current = null;
       set({ [glKey]: false, [stKey]: '' } as Partial<SiteState>);
     };
   }, [canvas, mode, d, force]);
+  return live;
 }

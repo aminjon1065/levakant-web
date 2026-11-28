@@ -9,10 +9,16 @@ export type Cap = { ok: true; quality: 'high' | 'low' } | { ok: false; reason: '
 
 type Nav = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
 
+/** true when the browser draws WebGL on the CPU (no GPU acceleration): 3D works, but only the light render is usable */
+let softwareGl = false;
+
 function webgl2() {
   try {
     const gl = document.createElement('canvas').getContext('webgl2');
     if (!gl) return false;
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    softwareGl = /swiftshader|llvmpipe|software|basic render/i.test(name);
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     return true;
   } catch {
@@ -20,8 +26,9 @@ function webgl2() {
   }
 }
 
-/** Lighter rendering (no bloom, lower resolution and shadow map) for modest hardware. */
+/** Lighter rendering (no bloom, lower resolution and shadow map) for modest hardware and software WebGL. */
 function quality(): 'high' | 'low' {
+  if (softwareGl) return 'low';
   const nav = navigator as Nav;
   const mem = nav.deviceMemory ?? 8;
   const cores = nav.hardwareConcurrency ?? 8;
