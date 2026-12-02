@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import data from '@/content/data.ru.json';
-import { faceSun, layoutFaces, zoneFaces } from '@/lib/sunFaces';
+import { layoutFaces, zoneFaces } from '@/lib/sunFaces';
 import type { SiteData } from '@/lib/types';
 
 const d = data as unknown as SiteData;
 
-describe('apartment façades and the sun', () => {
+describe('apartment façades', () => {
   it('reads the outer walls of a zone from its place on the plan', () => {
     expect(zoneFaces({ x: 30, y: 2.5, w: 13, h: 37 })).toEqual(['yard']);
     expect(zoneFaces({ x: 36, y: 49.7, w: 14, h: 48.4 })).toEqual(['street']);
@@ -22,17 +22,7 @@ describe('apartment façades and the sun', () => {
     expect(layoutFaces(d, 'd13356')).toEqual(['street', 'west', 'east']);
   });
 
-  it('every layout has at least one outer wall, and every wall has a row in the sun table', () => {
-    for (const id of d.order) {
-      const faces = layoutFaces(d, id);
-      expect(faces.length, id).toBeGreaterThan(0);
-      for (const f of faces)
-        for (const date of ['summer', 'equinox', 'winter'] as const) expect(faceSun(d, f, date), id + f).toBeDefined();
-    }
-  });
-
-  it('the courtyard side gets no direct sun in December, the street side about nine hours', () => {
-    expect(faceSun(d, 'yard', 'winter')!.h).toBe('0');
-    expect(faceSun(d, 'street', 'winter')!.h).toBe('9,0');
+  it('every layout has at least one outer wall', () => {
+    for (const id of d.order) expect(layoutFaces(d, id).length, id).toBeGreaterThan(0);
   });
 });

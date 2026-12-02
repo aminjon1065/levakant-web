@@ -13,5 +13,5 @@ const DATA = { ru, tg, en } as unknown as Record<string, SiteData>;
  * plus owner settings from the environment. Later: the CMS.
  */
 export function getSiteData(locale: string) {
-  return { d: DATA[locale] ?? DATA.ru, pricing, cfg: getPublicConfig(), demo: pricing.isDemo };
+  return { d: DATA[locale] ?? DATA.ru, pricing, cfg: getPublicConfig() };
 }

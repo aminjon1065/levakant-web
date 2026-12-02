@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
@@ -76,33 +75,21 @@ export default async function SharePage(props: Params) {
   const { locale, L, title, description, alt, to } = await load(props);
   const t = await getTranslations({ locale, namespace: 'floorplan' });
   return (
-    <main className="lr shp" lang={locale} style={{ '--gold': '#C9A46A' } as CSSProperties}>
+    <main className="nx" lang={locale}>
       <ShareRedirect to={to} />
-      <div className="wrap">
-        <a className="brand" href={`/${locale}`}>
-          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
-            <path
-              d="M3.5 23V8M9.8 23V3M16.2 23V3M22.5 23V8M1 23.4h24M7.5 3h11"
-              stroke="currentColor"
-              strokeWidth="1.3"
-            ></path>
-          </svg>
-          <span>
-            <b>{'LEVAKANT'}</b> <em>{'RESIDENCE'}</em>
-          </span>
+      <div className="nx-w nx-share">
+        <a className="nx-logo" href={`/${locale}`}>
+          LEVAKANT RESIDENCE
         </a>
-        <div className="shp-b">
+        <div className="nx-share-b">
           <div>
-            <h1 className="h2">{title}</h1>
-            <p className="lead mt">{description}</p>
-            <a className="btn b-gold" href={to}>
-              {t('viewLayout')}{' '}
-              <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true">
-                <path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" strokeWidth="1.3"></path>
-              </svg>
+            <h1 className="nx-h">{title}</h1>
+            <p className="nx-l">{description}</p>
+            <a className="nx-b" href={to}>
+              {t('viewLayout')}
             </a>
           </div>
-          <div className="shp-p">
+          <div className="nx-share-p">
             <Pic src={L.img} alt={alt} sizes="(max-width: 760px) 92vw, 50vw" />
           </div>
         </div>

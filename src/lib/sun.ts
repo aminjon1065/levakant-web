@@ -1,10 +1,9 @@
-/** Site and solar geometry (shared by the sun section and the 3D engine). */
+/** Site and solar geometry (for `pnpm sunrooms`, which counts the sun in the apartments on the building model). */
 export const SITE = { lat: 37.869, lon: 68.918, tz: 5, yardBearing: 336 };
 export const DATES = {
   summer: [2026, 6, 21],
   equinox: [2026, 9, 22],
   winter: [2026, 12, 21],
-  nov: [2026, 11, 21],
 } as const;
 
 const D2R = Math.PI / 180;

@@ -1,0 +1,173 @@
+/* The first screen and the way into the house (src/components/tour): night, one picture at a time.
+   The stage is the first section of the page (`.tr` inside `.nx`, whose colours and type it shares); deeper than the
+   house it is the whole screen and the page stands still behind it. Class names are prefixed `tr-`.
+   The night colour is the background of the apartment models' pictures. */
+html.tr-deep{overflow:hidden}
+html.tr-play .nx-nav{opacity:0;pointer-events:none}
+/* inside the house the top bar stands on a veil of night: what scrolls or shines under it does not fight its words */
+html.tr-deep .nx-nav{background:linear-gradient(180deg,rgba(9,14,32,.94) 35%,rgba(9,14,32,0))}
+.tr{--night:#090e20;--panel:rgba(9,14,32,.82);position:relative;z-index:0;container-type:size;height:100svh;min-height:560px;overflow:hidden;background:var(--night);color:var(--ink);font-size:15px;line-height:1.5}
+.tr:not([data-step=house]){min-height:0}
+.tr-k{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.tr-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;background:var(--ink);color:var(--on);font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;transition:background .3s var(--ez)}
+.tr-btn:hover{background:var(--gold)}
+
+/* scenes: one in view; it arrives softly, and leaves by a move of the camera toward what was chosen */
+.tr-scene{position:absolute;inset:0;animation:tr-in .85s var(--ez) both}
+@keyframes tr-in{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+/* the first paint of the page is the house as it is; it only draws a little nearer */
+.tr.fresh .tr-scene{animation:none}
+.tr.fresh .tr-cover{animation:tr-near 9s var(--ez) both}
+@keyframes tr-near{from{scale:1.045}to{scale:1}}
+.tr.out .tr-scene{opacity:0;transition:opacity .62s cubic-bezier(.5,0,.9,.5)}
+.tr-cover,.tr-plan,.tr-model{transform-origin:var(--zx,50%) var(--zy,50%)}
+.tr.out :is(.tr-cover,.tr-plan,.tr-model){transition:transform .62s cubic-bezier(.55,0,.9,.45)}
+.tr.out .tr-cover{transform:translate(-50%,-50%) scale(2.7)}
+.tr.out .tr-plan{transform:translate(-50%,-50%) scale(2.4)}
+.tr.out .tr-model{transform:scale(2.4)}
+.tr-shade{position:absolute;inset:0;z-index:8;background:var(--night);opacity:0;pointer-events:none;transition:opacity .3s}
+.tr.veil .tr-shade{opacity:1}
+.tr-film{position:absolute;inset:0;z-index:7;width:100%;height:100%;max-width:none;object-fit:cover;background:var(--night);opacity:0;pointer-events:none;transition:opacity .4s}
+.tr-film.on{opacity:1}
+.tr-back{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);transition:color .3s}
+.tr-back:hover{color:var(--ink)}
+.tr-note{font-size:11.5px;line-height:1.5;color:var(--mute)}
+
+/* the house: the picture covers the stage, the floors are boxes on it */
+.tr-cover{position:absolute;left:50%;top:50%;width:max(100cqw,calc(100cqh*2752/1536));height:max(100cqh,calc(100cqw*1536/2752));transform:translate(-50%,-50%)}
+.tr-cover picture,.tr-cover img{width:100%;height:100%;max-width:none}
+.tr-cover img{object-fit:cover}
+.tr-cover svg{position:absolute;inset:0;width:100%;height:100%}
+.tr-cover rect{fill:rgba(255,206,140,0);stroke:rgba(255,224,178,0);stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .35s var(--ez),stroke .35s}
+.tr-cover rect.on{fill:rgba(255,206,140,.24);stroke:rgba(255,224,178,.9)}
+.tr-house::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(9,14,32,.62),rgba(9,14,32,0) 22%,rgba(9,14,32,0) 62%,rgba(9,14,32,.86))}
+.tr-fc{position:absolute;z-index:4;left:min(calc(var(--cx) + 40px),calc(100% - 330px - var(--pad)));top:var(--cy);translate:0 -50%;display:flex;align-items:center;gap:18px;min-width:270px;padding:16px 22px 16px 18px;background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line),0 24px 60px -30px #000;pointer-events:none;animation:tr-pop .35s var(--ez) both}
+@keyframes tr-pop{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.tr-fc::before{content:'';position:absolute;right:100%;top:50%;width:40px;height:1px;background:rgba(255,224,178,.7)}
+.tr-fc-n{display:grid;justify-items:center;gap:2px;padding-right:18px;border-right:1px solid var(--line)}
+.tr-fc-n span{font-size:9.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.tr-fc-n b{font-family:var(--serif);font-weight:300;font-size:46px;line-height:.9}
+.tr-fc-t{display:grid;gap:2px}
+.tr-fc-t b{font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.15}
+.tr-fc-t span{font-size:12.5px;color:var(--mute)}
+.tr-fc-t em{margin-top:4px;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.tr-fc-go{display:none;margin-top:10px;min-height:44px;padding:0 16px;background:var(--ink);color:var(--on);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;pointer-events:auto}
+.tr-rail{position:absolute;z-index:4;right:calc(var(--pad) - 8px);top:50%;translate:0 -50%;display:flex;flex-direction:column;gap:2px}
+.tr-rail button{width:40px;height:34px;display:grid;place-items:center;font-family:var(--serif);font-size:19px;color:var(--mute);transition:color .3s,background .3s var(--ez)}
+.tr-rail button:hover{color:var(--ink)}
+.tr-rail button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+/* what the house is, in one line, and what to do with it — under the house, never over its floors */
+.tr-lead{position:absolute;z-index:3;left:var(--pad);right:calc(var(--pad) + 240px);bottom:clamp(22px,4.4cqh,48px);display:grid;gap:clamp(8px,1.4cqh,14px);pointer-events:none;transition:opacity .3s}
+.tr-lead h1{font-family:var(--serif);font-weight:300;font-size:clamp(30px,3.3vw,54px);line-height:1.04;letter-spacing:-.012em;text-wrap:balance}
+.tr-lead h1 em{font-style:italic}
+.tr-facts{font-size:clamp(13.5px,1.1vw,16px);color:rgba(243,239,231,.86)}
+.tr-facts b{font-weight:600;color:var(--ink)}
+.tr-hint{display:flex;align-items:center;gap:12px;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.tr-hint i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(201,164,106,.6);animation:tr-pulse 2.4s ease-out infinite}
+@keyframes tr-pulse{to{box-shadow:0 0 0 14px rgba(201,164,106,0)}}
+.tr-hint-t{display:none}
+.tr-legal{position:absolute;z-index:3;right:var(--pad);bottom:clamp(22px,4.4cqh,48px);max-width:220px;text-align:right;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+
+/* a floor: its plan drawn in light ink, the apartments are shapes on it */
+.tr-hd{position:absolute;z-index:3;left:var(--pad);top:76px;display:grid;gap:4px}
+.tr-hd h1{font-family:var(--serif);font-weight:300;font-size:clamp(38px,4.6vw,64px);line-height:1}
+.tr-hd p{font-size:13px;color:var(--mute)}
+.tr-plan{position:absolute;left:50%;top:calc(50% + 34px);width:min(calc(100vw - var(--pad)*2 - 110px),calc((100svh - 330px)*2706/1536));aspect-ratio:2706/1536;transform:translate(-50%,-50%)}
+.tr-ink{position:absolute;inset:0;background:#e6dcc8;-webkit-mask-size:100% 100%;mask-size:100% 100%;opacity:.86}
+.tr-plan svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tr-plan polygon{fill:rgba(201,164,106,.1);stroke:rgba(201,164,106,0);stroke-width:1.4;vector-effect:non-scaling-stroke;cursor:pointer;outline:0;transition:fill .3s var(--ez),stroke .3s}
+.tr-plan polygon:is(.on,:focus-visible){fill:rgba(201,164,106,.4);stroke:var(--gold)}
+/* each apartment carries its area */
+.tr-mk{position:absolute;translate:-50% -50%;padding:3px 8px;background:rgba(9,14,32,.72);font-family:var(--serif);font-size:clamp(13px,1.25vw,19px);line-height:1.1;font-variant-numeric:lining-nums;white-space:nowrap;pointer-events:none;transition:background .3s var(--ez),color .3s}
+.tr-mk.on{background:var(--gold);color:var(--on)}
+.tr-zc{position:absolute;z-index:4;left:50%;bottom:clamp(18px,3vw,44px);translate:-50% 0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:6px 22px;min-height:54px;max-width:calc(100% - var(--pad)*2);padding:14px 24px;background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line)}
+.tr-zc b{font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.2}
+.tr-zc span{font-size:13px;color:var(--mute)}
+.tr-zc .tr-fc-go{margin:0}
+
+/* an apartment: its model and what is known about it */
+.tr-apt{display:grid;grid-template-columns:minmax(0,1fr) min(390px,32vw);align-items:center;gap:clamp(20px,3vw,52px);padding:76px var(--pad) clamp(18px,3.4vw,48px)}
+.tr-view{position:relative;height:100%;min-width:0;display:flex;align-items:center;justify-content:center}
+/* The model's picture has margins of the night colour around the model. It is set so that the model itself fills
+   the view (--bw, --bh: the model's share of the picture; --cx, --cy: its centre): the margins may run under the
+   panel and off the stage, and they fade out at the picture's edges. */
+.tr-model{position:relative;flex:none;aspect-ratio:2688/1520;width:min(calc(100%/var(--bw)),calc((100svh - 76px - clamp(18px,3.4vw,48px))*1.7684/var(--bh)));translate:calc(50% - var(--cx)) calc(50% - var(--cy))}
+.tr-model picture,.tr-model img{width:100%;height:100%;max-width:none}
+.tr-model picture{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+.tr-dot{position:absolute;translate:-50% -50%;display:flex;align-items:center;padding:14px}
+.tr-dot i{width:16px;height:16px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(9,14,32,.5),0 0 0 0 rgba(201,164,106,.7);animation:tr-ring 2.2s ease-out infinite}
+@keyframes tr-ring{to{box-shadow:0 0 0 4px rgba(9,14,32,.5),0 0 0 20px rgba(201,164,106,0)}}
+.tr-dot span{position:absolute;left:calc(100% - 4px);top:50%;translate:0 -50%;padding:7px 12px;background:var(--panel);box-shadow:0 0 0 1px var(--line);font-size:12px;white-space:nowrap;opacity:0;transition:opacity .3s,translate .3s var(--ez);pointer-events:none}
+.tr-dot:is(:hover,:focus-visible) span{opacity:1;translate:4px -50%}
+.tr-dot small{font-size:inherit;color:var(--mute)}
+.tr-draw{width:min(100%,560px);height:min(100%,74svh);background:#e6dcc8;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat;opacity:.9}
+.tr-pn{position:relative;z-index:2;display:grid;gap:18px;align-content:center;max-height:100%;overflow:auto;padding:28px;background:var(--panel);box-shadow:0 0 0 1px var(--line)}
+.tr-pn h1{font-family:var(--serif);font-weight:300;font-size:clamp(34px,3.4vw,48px);line-height:1}
+.tr-pn dl{display:grid;gap:8px;padding-block:14px;border-block:1px solid var(--line)}
+.tr-pn dl div{display:flex;justify-content:space-between;gap:16px;font-size:13px}
+.tr-pn dt{color:var(--mute)}
+.tr-pn dd{text-align:right}
+.tr-px{display:grid;gap:2px}
+.tr-px small{font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.tr-px b{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;font-variant-numeric:lining-nums}
+.tr-px span{font-size:13px;color:var(--mute)}
+.tr-rooms li>*{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;border-bottom:1px solid var(--line);font-size:13.5px}
+.tr-rooms em{margin-left:auto;font-style:normal;color:var(--mute)}
+.tr-rooms i{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.tr-rooms button{min-height:44px;transition:color .3s}
+.tr-rooms button:hover{color:var(--gold)}
+.tr-acts{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* a room: the picture is the screen */
+.tr-room picture{position:absolute;inset:0;opacity:0;transition:opacity .6s var(--ez)}
+.tr-room picture.on{opacity:1}
+.tr-room img{width:100%;height:100%;max-width:none;object-fit:cover}
+.tr-bar{position:absolute;z-index:2;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:clamp(18px,3vw,40px);padding:110px var(--pad) clamp(18px,3.4vw,48px);background:linear-gradient(0deg,rgba(9,14,32,.9),rgba(9,14,32,.55) 45%,rgba(9,14,32,0))}
+.tr-bar-t{display:grid;gap:6px;margin-right:auto}
+.tr-bar h1{font-family:var(--serif);font-weight:300;font-size:clamp(34px,4vw,56px);line-height:1}
+.tr-bar h1 small{font-family:'Manrope',sans-serif;font-size:13px;color:var(--mute);margin-left:8px}
+.tr-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tr-tabs button{min-height:44px;padding:0 18px;box-shadow:inset 0 0 0 1px var(--line);background:rgba(9,14,32,.5);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;transition:background .3s var(--ez),color .3s}
+.tr-tabs button:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.tr-tabs button[aria-pressed=true]{background:var(--ink);color:var(--on);box-shadow:none}
+
+/* a finger instead of a pointer: the first tap shows the card, its button opens */
+@media (hover:none){
+.tr-fc,.tr-fc-go{pointer-events:auto}
+.tr-fc-go{display:inline-flex;align-items:center}
+.tr-hint-h{display:none}
+.tr-hint-t{display:inline}
+.tr-dot span{left:50%;top:calc(100% - 8px);translate:-50% 0;opacity:1;padding:5px 9px;font-size:11.5px}
+.tr-dot small{display:none}
+}
+@media (max-width:900px){
+.tr-lead{right:calc(var(--pad) + 44px)}
+.tr-house.picked .tr-lead{opacity:0}
+.tr-fc{left:var(--pad);right:var(--pad);top:auto;bottom:22px;translate:none;min-width:0;background:rgba(9,14,32,.94)}
+.tr-fc::before{display:none}
+.tr-legal{display:none}
+.tr-rail{right:6px}
+.tr-rail button{width:36px;height:32px;font-size:17px;background:rgba(9,14,32,.5)}
+.tr-hd{top:68px}
+.tr-plan{top:50%;width:calc(100vw - 56px)}
+/* a tall screen: the plan of the floor stands on end, so the apartments are large enough for a finger */
+@media (orientation:portrait) and (max-width:700px){
+.tr-plan{top:calc(50% + 24px);left:calc(50% - 16px);width:min(calc(100svh - 330px),calc((100vw - 84px)*2706/1536));transform:translate(-50%,-50%) rotate(90deg)}
+.tr.out .tr-plan{transform:translate(-50%,-50%) rotate(90deg) scale(2.4)}
+.tr-mk{rotate:-90deg}
+}
+.tr-zc{width:calc(100% - var(--pad)*2);bottom:18px}
+.tr-apt{display:block;overflow:auto;padding:76px var(--pad) var(--pad)}
+.tr-view{height:auto;margin-bottom:18px}
+/* the picture is as wide as the model needs; what is night above and below the model is taken back */
+.tr-model{width:calc(100%/var(--bw));margin-block:calc(-56.55%*(1 - var(--bh))/(2*var(--bw)))}
+.tr-draw{height:46svh}
+.tr-pn{max-height:none;padding:22px}
+.tr-bar{flex-direction:column;align-items:flex-start;gap:14px;padding-top:140px}
+.tr-bar-t{margin:0}
+}
+@media (prefers-reduced-motion:reduce){
+.tr-scene,.tr-fc,.tr.fresh .tr-cover{animation:none}
+.tr-hint i,.tr-dot i{animation:none}
+.tr *{transition-duration:.01ms!important}
+}

@@ -1,45 +1,33 @@
-import type { CSSProperties } from 'react';
-import { AnchorGlide } from '@/components/AnchorGlide';
-import { NearMarker } from '@/components/NearMarker';
-import { QuietChrome } from '@/components/QuietChrome';
-import { SiteProvider } from '@/components/SiteProvider';
-import { About } from '@/components/sections/About';
-import { Apartments } from '@/components/sections/Apartments';
-import { Architecture } from '@/components/sections/Architecture';
-import { Building } from '@/components/sections/Building';
-import { Commerce } from '@/components/sections/Commerce';
-import { Contact } from '@/components/sections/Contact';
-import { Floorplan } from '@/components/sections/Floorplan';
-import { Footer } from '@/components/sections/Footer';
-import { Gallery } from '@/components/sections/Gallery';
-import { Hero } from '@/components/sections/Hero';
-import { Lifestyle } from '@/components/sections/Lifestyle';
-import { Lightbox } from '@/components/sections/Lightbox';
-import { Location } from '@/components/sections/Location';
-import { MobileCta } from '@/components/sections/MobileCta';
-import { Nav } from '@/components/sections/Nav';
-import { PlanZoom } from '@/components/sections/PlanZoom';
-import { Price } from '@/components/sections/Price';
-import { Trust } from '@/components/sections/Trust';
+import { preload } from 'react-dom';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { AnchorGlide } from '@/components/AnchorGlide';
+import { SiteProvider } from '@/components/SiteProvider';
+import { NxApartments } from '@/components/page/NxApartments';
+import { NxFooter, NxNav } from '@/components/page/NxChrome';
+import { NxContact } from '@/components/page/NxContact';
+import { NxCommerce, NxFacts, NxGallery, NxPlace, NxTrust } from '@/components/page/NxPlain';
+import { NxPrice } from '@/components/page/NxPrice';
+import { Tour } from '@/components/tour/Tour';
 import { getSiteData } from '@/lib/data';
-import { siteUrl } from '@/lib/site';
-import { waHref } from '@/lib/links';
 import { nf } from '@/lib/format';
+import { waHref } from '@/lib/links';
 import { allMin } from '@/lib/pricing';
+import { siteUrl } from '@/lib/site';
+import '@/styles/tour.css';
 
 /**
- * The one-page site. Anchors are the mockup's; the order is the buyer's path (2026-11 audit):
- * the house and its architecture first, then the building in 3D → floor → apartment → price, then trust,
- * surroundings and contact.
+ * The one-page site. The first screen is the house at dusk, and the house is the menu: a floor, an apartment on it,
+ * its furnished model, its rooms — one unbroken way (src/components/tour). Below it the page goes on: four figures,
+ * the layouts, the price, the house in pictures, who builds it, the place, the retail levels, the enquiry.
+ * Page logic lives in src/lib; the sections are in src/components/page and styled by src/styles/site.css.
  */
 export default async function Page() {
   const locale = await getLocale();
-  const { d, pricing, cfg, demo } = getSiteData(locale);
+  const { d, pricing, cfg } = getSiteData(locale);
   const t = await getTranslations('contact');
   const tj = await getTranslations('jsonld');
   const tm = await getTranslations('meta');
-  // Structured data with confirmed facts only (no demo prices, no unconfirmed coordinates).
+  // Structured data with confirmed facts only (no unconfirmed coordinates).
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ApartmentComplex',
@@ -56,35 +44,34 @@ export default async function Page() {
     },
   };
   const pxFrom = nf(locale, allMin(d, pricing));
+  // the first screen's picture is the LCP element: the same candidates as its <picture>
+  preload('/tour/house-1600.avif', {
+    as: 'image',
+    imageSrcSet: '/tour/house-1600.avif 1600w, /tour/house-2752.avif 2752w',
+    imageSizes: 'max(100vw, 178svh)',
+    type: 'image/avif',
+    fetchPriority: 'high',
+  });
   return (
-    <SiteProvider d={d} pricing={pricing} cfg={cfg} demo={demo} locale={locale}>
+    <SiteProvider d={d} pricing={pricing} cfg={cfg} locale={locale}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <div className="lr" id="lr-root" lang={locale} style={{ '--gold': '#C9A46A' } as CSSProperties}>
-        <Nav />
-        <Hero pxFrom={pxFrom} demo={demo} />
-        <div className="rest">
-          <About pxFrom={pxFrom} demo={demo} />
-          <Architecture />
-          <Gallery />
-          <Building />
-          <Floorplan />
-          <Apartments />
-          <Price />
-          <Trust demo={demo} cfg={cfg} />
-          <Lifestyle />
-          <Location demo={demo} cfg={cfg} />
-          <Commerce />
-          <Contact />
-          <Footer demo={demo} cfg={cfg} />
-          <MobileCta wa={waHref(cfg, t('waHello'))} />
-        </div>
-        <Lightbox />
-        <PlanZoom />
-        <NearMarker />
-        <QuietChrome />
+      <div className="nx" id="lr-root" lang={locale}>
+        <NxNav />
+        <main>
+          <Tour d={d} pricing={pricing} pxFrom={pxFrom} />
+          <NxFacts pxFrom={pxFrom} />
+          <NxApartments />
+          <NxPrice />
+          <NxGallery items={d.gal} />
+          <NxTrust cfg={cfg} />
+          <NxPlace />
+          <NxCommerce />
+          <NxContact wa={waHref(cfg, t('waHello'))} />
+        </main>
+        <NxFooter />
         <AnchorGlide />
       </div>
     </SiteProvider>

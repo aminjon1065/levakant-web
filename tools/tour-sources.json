@@ -1,0 +1,189 @@
+{
+  "note": "Where the pictures of the apartment tours came from: ids of the generations (Higgsfield; pictures — gpt_image_2_6, 2k, 16:9; films — magi_2, 4 s, 1080p, from the model to the room). plan — the cleaned plan of the layout that was given as the reference; model — the furnished cutaway model made from it; rooms — interiors made from the model and the plan; films — the camera’s way from the model into a room. The site’s files are built from the originals by tools/tour-assets.mjs. a5365 uses the pictures of a5345p, b6746 those of b6709 (the same drawing).",
+  "layouts": {
+    "a35": {
+      "plan": "576dbcc8-24cd-404c-ab43-87bb6df96a16",
+      "model": "89f01884-fe18-482c-b26f-d5aa6ee5486d",
+      "rooms": {
+        "living": "9831768b-3bd8-4169-b840-f9abe1baf5e6",
+        "kitchen": "9b1f8021-7f84-49bc-b8b7-cfd75df363cd"
+      },
+      "films": {
+        "living": "7e979c7e-c5b2-4cba-915a-229c5d7bdd42"
+      }
+    },
+    "a5046": {
+      "plan": "befa53a9-22f0-4741-926c-9b139e1fe039",
+      "model": "937ee01e-d225-48b6-84b0-0ef0675d4117",
+      "rooms": {
+        "living": "60b43f32-c031-4831-9511-e1b56749e4a3",
+        "kitchen": "a8db1cbf-cd7b-45d6-a0a3-eaf0bdf4d119"
+      },
+      "films": {
+        "living": "14d5b7ec-d8b7-4f30-8a29-6a6e8e2693c9"
+      }
+    },
+    "a5058": {
+      "plan": "ffe8be86-0b9c-4ebe-ba7c-8f8b419d3b5f",
+      "model": "791e07a8-7679-413e-9700-5a8c31ffce3e",
+      "rooms": {
+        "living": "c231958b-dfbc-446c-8269-1792e7410c83",
+        "kitchen": "0caf772d-2c73-447b-9f38-82edbcd34929"
+      },
+      "films": {
+        "living": "677147e7-aa6c-44c3-beaa-a164fc296c9e"
+      }
+    },
+    "a5326": {
+      "plan": "d7e2289f-db5e-4bc3-909b-aaed8e0633dc",
+      "model": "30714d9a-5a86-409a-bce2-3b525ea3f838",
+      "rooms": {
+        "living": "178b7908-9a5e-4e74-bc4d-ef090a5da835",
+        "kitchen": "bf3bea82-2a15-4f5b-b6a0-7428d28e45ed"
+      },
+      "films": {
+        "living": "fc49759c-52b5-4c05-9d9f-9f42eff8ae8c"
+      }
+    },
+    "a5332": {
+      "plan": "7b2df2a7-18e5-4073-891e-dcf7e7c60379",
+      "model": "76ef423f-df8f-4707-8242-11a0716fe8f7",
+      "rooms": {
+        "living": "5c56378a-7c26-49f6-81f2-25465e0d6901",
+        "kitchen": "89f4d505-80d1-4a6a-88b1-f5dde1067ed8"
+      },
+      "films": {
+        "living": "4d6bcc64-9584-4090-ba78-6104876fede2"
+      }
+    },
+    "a5345": {
+      "plan": "df1bc5b3-af96-41aa-adab-c8a0d6fe69ae",
+      "model": "90944873-9355-423a-9527-0e3803b6c815",
+      "rooms": {
+        "living": "6ecca493-9692-486a-b779-c0f3e0b61b03",
+        "kitchen": "ef3c6f6d-1db3-4d0e-b057-c6db58d9e34f"
+      },
+      "films": {
+        "living": "d5b21805-ecad-4f72-80d1-054b6f0c44a5"
+      }
+    },
+    "a5345p": {
+      "plan": "ba26dc88-f7cf-48ad-b1ae-68651b6731e0",
+      "model": "45f599db-ffe2-40c1-9235-07936c470128",
+      "rooms": {
+        "living": "c80e6f24-f6ab-4d35-b558-9104c6154d7e",
+        "kitchen": "d0c1028e-e40b-46d3-9048-475527ccb236"
+      },
+      "films": {
+        "living": "3b4fdc9b-c085-41b6-80ae-f841221e7326"
+      }
+    },
+    "b6329": {
+      "plan": "ef76164b-b201-45c2-8051-7122ec0dc3cb",
+      "model": "8ed74956-fdc7-43f4-8210-4a798b9d0f70",
+      "rooms": {
+        "living": "5b43e331-268f-4c16-a8c8-3ed9a0b240f2",
+        "bedroom": "145acfc4-9c6b-4e82-8f68-9c6b6ae10762",
+        "kitchen": "84ee41ea-91bc-433e-8f71-7d75930ee2e6"
+      },
+      "films": {
+        "living": "d7352306-2123-45f4-bf3c-a532b82a6214"
+      }
+    },
+    "b6559": {
+      "plan": "5927a2f6-0213-4f9b-9060-be3fad4fe06e",
+      "model": "e7acd5c4-82c2-4fa7-bb66-c68391f48dcb",
+      "rooms": {
+        "living": "e3796ebf-5852-42ed-9360-dcca2e1ec5b4",
+        "bedroom": "6d3f261b-66e2-4e57-bb9f-e1695f35e050",
+        "kitchen": "aff261f6-4cf2-42fe-af6d-4975f327126a"
+      },
+      "films": {
+        "living": "919e4730-4690-4dff-bbbd-523527a4d8a5"
+      }
+    },
+    "b6609": {
+      "plan": "7a822a83-54c2-400e-8a61-680a9b6b8064",
+      "model": "d90f7750-f770-4d3c-ada7-60e19f6f0c22",
+      "rooms": {
+        "living": "76ee91dc-9630-42a7-8b22-967786735e84",
+        "bedroom": "fb70197a-3221-478a-89ee-b880f1fe866c",
+        "kitchen": "32b9fed4-cea3-4fc2-a27e-f33b81fd8bd3"
+      },
+      "films": {
+        "living": "df713ec3-f1d3-4757-aa79-a3f9e55eab9a"
+      }
+    },
+    "b6645": {
+      "plan": "a671235e-db7f-450c-b54c-0040b124c651",
+      "model": "878e3ce8-fe79-411e-a9c5-37f852f39666",
+      "rooms": {
+        "living": "93521505-3cde-4454-acce-5d338ea8256d",
+        "bedroom": "3ecb7ba6-129a-464e-98d6-ce6da00ed674",
+        "kitchen": "331e048c-2f8c-4ed1-b162-460ac408ff76"
+      },
+      "films": {
+        "living": "86d4487e-6379-4969-ac67-73fa71a7fb6b"
+      }
+    },
+    "b6709": {
+      "plan": "2ce1af53-4a8b-4fce-a679-2eff8557e787",
+      "model": "a1782287-662e-43b1-8ccd-7ac5ea9ba4af",
+      "rooms": {
+        "living": "ea8f646f-1777-42db-be8f-54781295e31d",
+        "bedroom": "e84a483a-d1d2-4f68-a157-5a013b9fd98d",
+        "kitchen": "e9fefd67-2f9a-42ac-bd5d-a2d3e4422d7e"
+      },
+      "films": {
+        "living": "dad4c525-e033-4576-8cab-02e71b855340"
+      }
+    },
+    "b7303": {
+      "plan": "9bd7a74c-95f3-4677-9408-b81d4dac900f",
+      "model": "cf9514aa-ae3b-408f-a3f2-cb10421f56ce",
+      "rooms": {
+        "living": "dbd49235-9466-46a4-b379-c3108a1d083b",
+        "bedroom": "aaadcf17-6fda-40d6-b45c-8ebb6839e5bc",
+        "kitchen": "e3ac48b8-9d28-46e2-b8af-1404a95ca453"
+      }
+    },
+    "b8029": {
+      "plan": "12434502-a0f0-40d9-b995-f6afba680429",
+      "model": "30cae40b-8b36-4ab3-ace2-43ffaae91475",
+      "rooms": {
+        "living": "0fb38026-7ab9-4f6b-8755-84f6348cabfc",
+        "bedroom": "7779f8a2-bb7a-4240-9dde-d6df435b0b38",
+        "kitchen": "23acb5ef-4dac-4b63-bb89-36d4acb74526"
+      },
+      "films": {
+        "living": "bfcb0a6a-1fc8-43ef-ab24-1e4047cc2be6"
+      }
+    },
+    "b8248": {
+      "plan": "707d44d5-23d4-4890-a978-1f5e77174b28",
+      "model": "14322b4a-ea4c-47bb-bab6-9fad3cf57f83",
+      "rooms": {
+        "living": "a7cd827a-9c61-4dbd-91f8-0b4bfe32f578",
+        "bedroom": "a515adac-e5e3-4a8c-9f99-0f804ebe3bcb",
+        "kitchen": "7bc6b7f9-0de2-4725-bff6-d1e5ac081779",
+        "hall": "d68f9722-e4cd-445f-bea7-dc40d98bc10e"
+      },
+      "films": {
+        "living": "027726d4-c591-4e66-a3f4-443d7916fa68"
+      }
+    },
+    "d13356": {
+      "plan": "ae6f42be-cc60-414e-b84e-4bfb6bc84ff8",
+      "model": "05a648fb-64dd-4d0d-9bfb-e05085cc7c0b",
+      "rooms": {
+        "living": "7d66792f-ecf0-415d-afa4-4b14e872089d",
+        "bedroom": "d643fc40-04cf-421b-9f08-d2325a0356af",
+        "kitchen": "ad215d57-5cfe-4f43-a010-c07ecf0adada",
+        "hall": "23ca3431-a45f-4862-aa28-df93c5fc608c"
+      },
+      "films": {
+        "living": "ab080421-8013-4eda-8c9f-959a1f40a549"
+      }
+    }
+  }
+}

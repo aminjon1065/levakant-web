@@ -31,10 +31,10 @@ export function Roll({ value, text, locale }: { value: number; text: string; loc
   }, [value, text, locale]);
   return (
     <>
-      <span ref={ref} className="roll" aria-hidden="true">
+      <span ref={ref} aria-hidden="true">
         {text}
       </span>
-      <span className="vh">{text}</span>
+      <span className="nx-vh">{text}</span>
     </>
   );
 }

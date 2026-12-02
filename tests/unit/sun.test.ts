@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import data from '@/content/data.ru.json';
+import source from '@/content/levakant-data.json';
 import { DATES, sunPos } from '@/lib/sun';
-import type { SiteData, SunDateKey } from '@/lib/types';
+import type { SunDateKey } from '@/lib/types';
 
-const d = data as unknown as SiteData;
+/** The architect's hourly table of the sun (azimuth, altitude) — in the source data only, the site does not read it. */
+const table = source.sun as unknown as Record<SunDateKey, { hours: number[]; pos: Record<string, [number, number]> }>;
 
 describe('NOAA sun position', () => {
   it('matches the precomputed table in the project data (±1°)', () => {
-    for (const k of Object.keys(d.sun) as SunDateKey[]) {
+    for (const k of Object.keys(table) as SunDateKey[]) {
       const [y, m, day] = DATES[k];
-      for (const h of d.sun[k].hours) {
+      for (const h of table[k].hours) {
         const { az, el } = sunPos(y, m, day, h);
-        const [paz, pel] = d.sun[k].pos[String(h)];
+        const [paz, pel] = table[k].pos[String(h)];
         expect(Math.abs(az - paz)).toBeLessThanOrEqual(1);
         expect(Math.abs(el - pel)).toBeLessThanOrEqual(1);
       }

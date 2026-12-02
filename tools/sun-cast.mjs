@@ -1,7 +1,7 @@
 // Ray casting against the building model — the geometry half of `pnpm sunrooms` (tools/sun-apartments.mjs).
 // Plain arrays and no dependencies, so the unit tests can run it on a hand-made room.
 //
-// World axes are the page's 3D scene: X east-ish along the building, Y up, Z = −(model Y); metres.
+// World axes: X east-ish along the building, Y up, Z = −(model Y); metres.
 
 /** Largest number of triangles in a leaf of the tree. */
 const LEAF = 6;

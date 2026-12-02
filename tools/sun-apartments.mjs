@@ -7,7 +7,7 @@
 // frames — glass lets the light through). The result is the lit floor area at every step.
 //
 // What it does not know: furniture, curtains, glazing of balconies, neighbouring houses, trees. The page says so
-// next to the numbers ("Как это посчитано").
+// where it uses the numbers (the pick for a family).
 //
 // Run it after the model or the zones change; tests/unit/aptSun.test.ts fails while the file is stale.
 //   --debug <dir>   also writes a map per apartment: rooms (grey), balcony / outside (dark), sun at the best moment
@@ -61,27 +61,84 @@ export function dayRange(riseM, setM) {
   return [Math.ceil(riseM / STEP) * STEP, Math.floor(setM / STEP) * STEP];
 }
 
-async function loadModel() {
-  const THREE = await import('three');
-  const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-  const buf = readFileSync(MODEL);
-  const gltf = await new GLTFLoader().parseAsync(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), '');
-  gltf.scene.updateMatrixWorld(true);
+/**
+ * The triangles of the building, in metres, read straight from the model file: a GLB whose nodes (the floors, the
+ * roof, the site) are placed by translation, rotation and scale and whose meshes are indexed triangles with 16-bit
+ * positions (KHR_mesh_quantization). Nothing else is in the file, and anything else stops the tool.
+ */
+function loadModel() {
+  const glb = readFileSync(MODEL);
+  if (glb.readUInt32LE(0) !== 0x46546c67) throw new Error('not a GLB: ' + MODEL);
+  const jsonLen = glb.readUInt32LE(12);
+  const gltf = JSON.parse(glb.subarray(20, 20 + jsonLen).toString('utf8'));
+  const binAt = 20 + jsonLen + 8;
+  const bin = new DataView(glb.buffer, glb.byteOffset + binAt, glb.readUInt32LE(20 + jsonLen));
+  const TYPES = {
+    5120: [1, 'getInt8', 127, true],
+    5121: [1, 'getUint8', 255, false],
+    5122: [2, 'getInt16', 32767, true],
+    5123: [2, 'getUint16', 65535, false],
+    5125: [4, 'getUint32', 0, false],
+    5126: [4, 'getFloat32', 0, false],
+  };
+  /** (element, component) → the number an accessor holds there */
+  const reader = (index) => {
+    const acc = gltf.accessors[index];
+    if (acc.sparse) throw new Error('sparse accessors are not read');
+    const view = gltf.bufferViews[acc.bufferView];
+    const [bytes, get, max, signed] = TYPES[acc.componentType];
+    const size = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[acc.type];
+    const stride = view.byteStride || bytes * size;
+    const base = (view.byteOffset || 0) + (acc.byteOffset || 0);
+    return (i, c = 0) => {
+      const v = bin[get](base + i * stride + c * bytes, true);
+      return !acc.normalized ? v : signed ? Math.max(v / max, -1) : v / max;
+    };
+  };
+  /** a node's own matrix (column-major), from its translation, rotation and scale */
+  const local = (n) => {
+    if (n.matrix) return n.matrix;
+    const [px, py, pz] = n.translation || [0, 0, 0];
+    const [x, y, z, w] = n.rotation || [0, 0, 0, 1];
+    const [sx, sy, sz] = n.scale || [1, 1, 1];
+    const x2 = x + x, y2 = y + y, z2 = z + z;
+    const xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2;
+    const wx = w * x2, wy = w * y2, wz = w * z2;
+    return [
+      (1 - (yy + zz)) * sx, (xy + wz) * sx, (xz - wy) * sx, 0,
+      (xy - wz) * sy, (1 - (xx + zz)) * sy, (yz + wx) * sy, 0,
+      (xz + wy) * sz, (yz - wx) * sz, (1 - (xx + yy)) * sz, 0,
+      px, py, pz, 1,
+    ];
+  };
+  const mul = (a, b) => {
+    const o = new Array(16);
+    for (let c = 0; c < 4; c++)
+      for (let r = 0; r < 4; r++)
+        o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+    return o;
+  };
   const solid = [];
   const glass = [];
-  const v = new THREE.Vector3();
-  for (const n of gltf.scene.children) {
-    if (n.name === 'site') continue; // the ground around: nothing of it stands between a window and the sun
-    n.traverse((o) => {
-      if (!o.isMesh) return;
-      const to = /стекло|glass/i.test(o.material.name || '') ? glass : solid;
-      const pos = o.geometry.attributes.position;
-      const idx = o.geometry.index;
-      for (let i = 0; i < idx.count; i++) {
-        v.fromBufferAttribute(pos, idx.getX(i)).applyMatrix4(o.matrixWorld);
-        to.push(v.x, v.y, v.z);
+  const walk = (index, parent) => {
+    const n = gltf.nodes[index];
+    const e = parent ? mul(parent, local(n)) : local(n);
+    for (const p of n.mesh === undefined ? [] : gltf.meshes[n.mesh].primitives) {
+      if ((p.mode ?? 4) !== 4 || p.indices === undefined) throw new Error('only indexed triangles are read');
+      const to = /стекло|glass/i.test(gltf.materials?.[p.material]?.name || '') ? glass : solid;
+      const pos = reader(p.attributes.POSITION);
+      const idx = reader(p.indices);
+      for (let i = 0, count = gltf.accessors[p.indices].count; i < count; i++) {
+        const k = idx(i);
+        const x = pos(k, 0), y = pos(k, 1), z = pos(k, 2);
+        to.push(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]);
       }
-    });
+    }
+    for (const c of n.children || []) walk(c, e);
+  };
+  for (const index of gltf.scenes[gltf.scene ?? 0].nodes) {
+    if (gltf.nodes[index].name === 'site') continue; // the ground around: nothing of it stands between a window and the sun
+    walk(index, null);
   }
   return {
     /** what throws a shadow */

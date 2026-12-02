@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import raw from '@/content/apt-sun.json';
 import data from '@/content/data.ru.json';
-import { areaAt, clock, sunMinutes, sunPeak, sunSpans, sunTrack, type AptSunData, type AptSunDay } from '@/lib/aptSun';
+import { sunMinutes, sunSpans, type AptSunData, type AptSunDay } from '@/lib/aptSun';
 import { zoneFaces } from '@/lib/sunFaces';
 import type { FloorKey, SiteData, SunDateKey } from '@/lib/types';
 import { DATE_KEYS, dayRange, stamp, STEP } from '../../tools/sun-apartments.mjs';
@@ -11,8 +11,8 @@ const sun = raw as unknown as AptSunData;
 const PLANS: FloorKey[] = ['typ', 'f9', 'ph'];
 const DAYS = DATE_KEYS as SunDateKey[];
 
-// "Один день в квартире": the hours and areas next to the 3D cutaway are counted on the building model by
-// `pnpm sunrooms`. This fails when the model, the zones of the plans or the method changed and the file was not redone.
+// The hours of sun the pick for a family gives a layout are counted on the building model by `pnpm sunrooms`.
+// This fails when the model, the zones of the plans or the method changed and the file was not redone.
 describe('sun on the floor of the apartments (src/content/apt-sun.json)', () => {
   it('is counted on the current model and plans — otherwise run `pnpm sunrooms`', () => {
     expect(sun.stamp).toBe(stamp());
@@ -47,9 +47,10 @@ describe('sun on the floor of the apartments (src/content/apt-sun.json)', () => 
       // the street looks south-south-east: the low winter sun reaches far deeper than the high summer one
       if (faces.length === 1 && faces[0] === 'street') expect(peak('winter')).toBeGreaterThan(peak('summer') * 3);
       // an east end has its sun in the morning, a west end in the afternoon
-      const best = sunPeak(row.equinox, sun.step);
-      if (faces.includes('east') && !faces.includes('street')) expect(best!.t).toBeLessThan(12 * 60);
-      if (faces.includes('west') && !faces.includes('street')) expect(best!.t).toBeGreaterThan(12 * 60);
+      const day = row.equinox;
+      const best = day.t0 + day.a.indexOf(Math.max(...day.a)) * sun.step;
+      if (faces.includes('east') && !faces.includes('street')) expect(best).toBeLessThan(12 * 60);
+      if (faces.includes('west') && !faces.includes('street')) expect(best).toBeGreaterThan(12 * 60);
     });
   });
 });
@@ -70,22 +71,5 @@ describe('reading a day of sun', () => {
       { from: 600, to: 630 },
       { from: 680, to: 710 },
     ]);
-  });
-
-  it('finds the best moment, reads between the steps and formats the clock', () => {
-    expect(sunPeak(day([0, 1, 3, 2]), 10)).toEqual({ t: 620, a: 3 });
-    expect(sunPeak(day([0, 0, 0]), 10)).toBeNull();
-    expect(areaAt(day([0, 2, 4]), 10, 605)).toBeCloseTo(1);
-    expect(areaAt(day([0, 2, 4]), 10, 500)).toBe(0);
-    expect(areaAt(day([0, 2, 4]), 10, 900)).toBe(4);
-    expect(clock(425)).toBe('07:05');
-    expect(clock(1185)).toBe('19:45');
-  });
-
-  it('draws the day as a strip for the slider', () => {
-    const css = sunTrack(day([0, 0, 3, 3, 0]), 10, 600, 640, 'gold', 'grey');
-    expect(css).toMatch(/^linear-gradient\(90deg, color-mix\(in srgb, gold 0%, grey\) 0\.0%/);
-    expect(css).toContain('gold 100%');
-    expect(css).toMatch(/gold 0%, grey\) 100\.0%\)$/);
   });
 });

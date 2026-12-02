@@ -1,32 +1,14 @@
-// Shapes of the project data (src/content/levakant-data.json and its localized copies).
-// Field names are kept from the mockup so the ported logic stays 1:1 with it.
+// Shapes of the project data: src/content/data.<locale>.json, built by tools/i18n/build-data.mjs from
+// src/content/levakant-data.json (the source holds more than the site reads). Field names are the source's.
 
 export type FloorKey = 'typ' | 'f9' | 'ph';
 export type PlanKey = FloorKey | 'f1' | 'b';
 
-export interface RoomLabel {
-  /** room name, '' when the plan has no caption */
+export interface RoomRow {
+  /** room name in the language of the page */
   n: string;
   /** area, formatted for the locale (e.g. "19,04") */
   a: string;
-  x: number;
-  y: number;
-}
-
-export interface RoomRow {
-  n: string;
-  a: string;
-}
-
-export interface Room3 {
-  n: string;
-  /** true when the room has a caption on the plan */
-  nm: boolean;
-  as: string;
-  poly: string;
-  cx: number;
-  cy: number;
-  off: boolean;
 }
 
 export interface Layout {
@@ -34,26 +16,20 @@ export interface Layout {
   /** number of rooms */
   r: 1 | 2 | 4;
   title: string;
-  short: string;
+  /** total area, m², and the same formatted for the locale */
   total: number;
   as: string;
+  /** the floors the layout is on, in words, and as floor groups */
   fl: string;
-  flShort: string;
   fk: FloorKey[];
-  per: string;
+  /** which way the windows look, in words */
   side: string;
-  ph: boolean;
+  /** the plan */
   img: string;
-  ar: number;
-  labels: RoomLabel[];
   list: RoomRow[];
-  wm: number;
-  rooms3: Room3[] | null;
-  m3: boolean;
-  balc: string;
-  note: string | null;
 }
 
+/** An apartment on a floor plan, in percent of the plan image: its box, and the outline in percent of that box. */
 export interface Zone {
   id: string;
   x: number;
@@ -61,52 +37,35 @@ export interface Zone {
   w: number;
   h: number;
   poly: string;
+  /** centre, percent of the plan's width (the west end of the building is on the left) */
   cx: number;
-  cy: number;
 }
 
 export interface Floor {
   k: string;
+  /** short name for a button ("5", "М") and the full one */
   n: string;
   t: string;
-  top: number;
-  h: number;
   plan: PlanKey;
 }
 
 export interface GalleryItem {
   img: string;
-  ar: number;
-  no: string;
   t: string;
   s: string;
-}
-
-export interface SunFacade {
-  n: string;
-  dir: string;
-  v: string;
-  h: string;
-  lit: number[];
 }
 
 export type SunDateKey = 'summer' | 'equinox' | 'winter';
 
 export interface SunDay {
   label: string;
-  hours: number[];
-  pos: Record<string, [number, number]>;
-  img: Record<string, string>;
-  fac: SunFacade[];
-  rise: string;
+  /** sunrise and sunset, minutes of the day */
   riseM: number;
   setM: number;
 }
 
 export interface GlData {
-  model: string;
-  planImgs: Record<PlanKey, string>;
-  rooms: Record<string, number>;
+  planImgs: Record<FloorKey, string>;
 }
 
 export interface SiteData {
@@ -115,15 +74,12 @@ export interface SiteData {
   P: Record<FloorKey, Zone[]>;
   floors: Floor[];
   gal: GalleryItem[];
-  img: Record<`floor_${PlanKey}`, string>;
-  m3: string[];
   sun: Record<SunDateKey, SunDay>;
   gl: GlData;
 }
 
-/** Demo price model: price per m² by floor group, instalment rules. Will come from the CMS. */
+/** Price model: price per m² by floor group, instalment rules. Will come from the CMS. */
 export interface Pricing {
-  isDemo: boolean;
   currency: 'TJS';
   pxm: Record<FloorKey, number>;
   downMin: number;

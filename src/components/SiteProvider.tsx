@@ -10,8 +10,6 @@ interface Ctx {
   pricing: Pricing;
   /** owner-provided contacts, links and documents (only what is configured) */
   cfg: PublicConfig;
-  /** prices, payment terms and dates are the mockup's examples */
-  demo: boolean;
   locale: string;
 }
 

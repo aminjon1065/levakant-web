@@ -1,6 +1,6 @@
 // The building in numbers: floor levels of the Archicad model and how the floor-plan images sit on it.
-// Shared by the 3D engine (src/engine/engine.ts) and by `pnpm sunrooms` (tools/sun-apartments.mjs), which runs
-// in Node — so no imports here except types.
+// Read by the page (which floor is drawn on which plan) and by `pnpm sunrooms` (tools/sun-apartments.mjs), which
+// runs in Node — so no imports here except types.
 import type { PlanKey, Zone } from './types';
 
 /** Floors bottom to top. `level` — top of the floor slab, metres, from the Archicad model. */
@@ -42,9 +42,6 @@ export const PLAN_REG: Record<PlanKey, [number, number, number, number]> = {
   f1: [46.0, 28.9, 1.25, 1.425],
   b: [50.05, 28.9, -0.025, 1.425],
 };
-
-/** Building half-extents, metres (model X, Y). */
-export const HALF = [23.21, 13.38];
 
 /**
  * Outline of an apartment zone in model metres ([x, y]; the scene's Z is −y).

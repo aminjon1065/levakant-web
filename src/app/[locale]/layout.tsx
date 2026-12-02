@@ -6,14 +6,7 @@ import { routing } from '@/i18n/routing';
 import { Analytics } from '@/components/Analytics';
 import { indexable, OG_LOCALE, siteUrl } from '@/lib/site';
 import '@/styles/00-fonts.css';
-import '@/styles/10-main.css';
-import '@/styles/20-v4-building.css';
-import '@/styles/30-v5.css';
-import '@/styles/40-v6.css';
-import '@/styles/50-v7.css';
-import '@/styles/60-v8-sales.css';
-import '@/styles/70-launch.css';
-import '@/styles/80-refine.css';
+import '@/styles/site.css';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -47,7 +40,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
   };
 }
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#111315' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#090E20' };
 
 /** Fonts needed for the first screen (Cyrillic subsets). */
 const PRELOAD = [
@@ -66,25 +59,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         {PRELOAD.map((f) => (
           <link key={f} rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossOrigin="" />
         ))}
-        {/* the hero render is the LCP element: preload the AVIF variant the CSS will pick (browsers without AVIF skip it) */}
-        <link
-          rel="preload"
-          as="image"
-          imageSrcSet="/assets/r/hero_photo-1080.avif 2x, /assets/r/hero_photo-1600.avif 3x"
-          type="image/avif"
-          media="(max-width: 760px)"
-          fetchPriority="high"
-        />
-        <link
-          rel="preload"
-          as="image"
-          imageSrcSet="/assets/r/hero_photo-1600.avif 1x, /assets/r/hero_photo-2400.avif 2x"
-          type="image/avif"
-          media="(min-width: 761px)"
-          fetchPriority="high"
-        />
-        {/* lets CSS defer decorative backgrounds of far sections; without JS nothing is deferred */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>

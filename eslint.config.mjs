@@ -8,7 +8,7 @@ const eslintConfig = defineConfig([
   {
     // Technical plans, shadow frames and lightbox originals stay plain <img> on purpose: plans are zoomed
     // up to 220 % and must keep full resolution (lazy + intrinsic size instead). Photos use next/image (Pic).
-    files: ['src/components/sections/**/*.tsx'],
+    files: ['src/components/page/**/*.tsx'],
     rules: { '@next/next/no-img-element': 'off' },
   },
   // Override default ignores of eslint-config-next.
@@ -18,8 +18,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // third-party code kept as published
-    "src/engine/vendor/**",
   ]),
 ]);
 

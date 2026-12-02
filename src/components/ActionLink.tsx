@@ -1,9 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { askCom, askVideo, goWA } from '@/lib/actions';
+import { askCom, askVideo } from '@/lib/actions';
 
-const ACTIONS = { askVideo, goWA, askCom };
+const ACTIONS = { askVideo, askCom };
 
 /** An anchor that runs a page action on click (keeps server-rendered sections free of handlers). */
 export function ActionLink({

@@ -13,12 +13,9 @@
     "test:e2e": "playwright test",
     "i18n:fill": "node tools/i18n/fill.mjs",
     "data:build": "node tools/i18n/build-data.mjs",
-    "test:visual": "playwright test --project=visual",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "images": "node tools/images.mjs",
     "og": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/og.mjs",
-    "model": "node tools/model.mjs",
-    "stills": "node tools/sun-stills.mjs",
     "sunrooms": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/sun-apartments.mjs"
   },
   "dependencies": {
@@ -28,7 +25,6 @@
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
     "sharp": "^0.35.5",
-    "three": "^0.187.0",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
@@ -36,14 +32,10 @@
     "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "^1.65.0",
     "@types/node": "^20",
-    "@types/pngjs": "^6.0.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "pixelmatch": "^8.0.0",
-    "pngjs": "^7.0.0",
     "prettier": "^3.9.10",
     "typescript": "^5",
     "vitest": "^5.1.0"

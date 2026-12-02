@@ -1,9 +1,8 @@
-import type { SiteData, SunDateKey, SunFacade, Zone } from './types';
+import type { SiteData, Zone } from './types';
 
-/** Façades of the building by compass bearing, degrees — the same four the sun table lists. */
-export const FACE_BEARING = { street: 156, yard: 336, west: 246, east: 66 } as const;
-export type Face = keyof typeof FACE_BEARING;
-const FACES = Object.keys(FACE_BEARING) as Face[];
+/** The four façades of the building: the street (bearing 156°), the courtyard (336°) and the two ends. */
+const FACES = ['street', 'yard', 'west', 'east'] as const;
+export type Face = (typeof FACES)[number];
 
 /**
  * Which outer walls an apartment has, from its zone on the floor plan (percent of the plan image).
@@ -25,9 +24,4 @@ export function layoutFaces(d: SiteData, id: string): Face[] {
   for (const plan of Object.values(d.P))
     for (const z of plan) if (z.id === id) zoneFaces(z).forEach((f) => seen.add(f));
   return FACES.filter((f) => seen.has(f));
-}
-
-/** The sun table's row for a façade on one of the three dates. */
-export function faceSun(d: SiteData, face: Face, date: SunDateKey): SunFacade | undefined {
-  return d.sun[date].fac.find((f) => parseFloat(f.dir.split('·')[1]) === FACE_BEARING[face]);
 }

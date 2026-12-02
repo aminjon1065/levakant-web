@@ -5,17 +5,15 @@
  * NEXT_PUBLIC_META_PIXEL_ID) — then the event goes to every configured system. No personal data in params.
  */
 export type AnalyticsEvent =
+  | 'tour_step'
   | 'layout_select'
-  | 'layout_share'
   | 'calc_quote'
-  | 'calc_open_from_card'
-  | 'building_explode'
-  | 'apartment_3d'
-  | 'apartment_day'
+  | 'fit_open'
+  | 'fit_result'
+  | 'fit_share'
   | 'contact_click'
   | 'lead_submit'
-  | 'lead_error'
-  | 'lang_switch';
+  | 'lead_error';
 
 type Params = Record<string, string | number | boolean>;
 type W = Window & {

@@ -1,8 +1,6 @@
-// Derived images (originals in public/assets are never modified):
-//   public/assets/r/hero_photo-{1080,1600,2400}.{avif,webp} — responsive hero (CSS background)
-//   public/assets/r/hero_skymask.webp — sky mask as lossless WebP
-//   public/og.jpg — 1200×630 social preview cut from the hero render
-//   src/content/image-sizes.json — intrinsic sizes for <Image width height>
+// Derived images:
+//   public/og.jpg — 1200×630 link preview of the site, cut from the hero render (tools/images/hero_photo.webp)
+//   src/content/image-sizes.json — intrinsic sizes of the pictures in public/assets, for width / height attributes
 //   node tools/images.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,20 +8,8 @@ import sharp from 'sharp';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const A = path.join(root, 'public/assets');
-fs.mkdirSync(path.join(A, 'r'), { recursive: true });
 
-for (const w of [1080, 1600, 2400]) {
-  const src = sharp(path.join(A, 'hero_photo.webp')).resize({ width: w });
-  const outs = [];
-  if (w < 2400) outs.push([path.join(A, 'r', `hero_photo-${w}.webp`), src.clone().webp({ quality: 74, effort: 6 })]);
-  outs.push([path.join(A, 'r', `hero_photo-${w}.avif`), src.clone().avif({ quality: 52, effort: 7 })]);
-  for (const [out, img] of outs) {
-    await img.toFile(out);
-    console.log(path.relative(root, out), Math.round(fs.statSync(out).size / 1024) + ' KB');
-  }
-}
-await sharp(path.join(A, 'hero_skymask.png')).webp({ lossless: true, effort: 6 }).toFile(path.join(A, 'r', 'hero_skymask.webp'));
-await sharp(path.join(A, 'hero_photo.webp'))
+await sharp(path.join(root, 'tools/images/hero_photo.webp'))
   .resize({ width: 1200, height: 630, fit: 'cover', position: 'top' })
   .jpeg({ quality: 82, mozjpeg: true })
   .toFile(path.join(root, 'public/og.jpg'));

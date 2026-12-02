@@ -4,11 +4,7 @@ const PORT = Number(process.env.PORT || 3100);
 const baseURL = process.env.BASE_URL || `http://localhost:${PORT}`;
 // Local runs may reuse an already installed Chromium instead of downloading one.
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined;
-const launchOptions = {
-  executablePath,
-  // software WebGL so the 3D scenes render in headless runs
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
-};
+const launchOptions = { executablePath };
 
 export default defineConfig({
   testDir: 'tests',
@@ -19,8 +15,6 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL, trace: 'retain-on-failure', reducedMotion: 'reduce' },
   projects: [
-    // pnpm test:visual — compares every section with the approved mockup (needs MOCKUP_URL)
-    ...(process.env.MOCKUP_URL ? [{ name: 'visual', testDir: 'tests/visual', use: { launchOptions } }] : []),
     {
       name: 'desktop',
       testDir: 'tests/e2e',

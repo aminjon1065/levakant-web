@@ -67,7 +67,7 @@ describe('ray casting for the sun in the apartments', () => {
     expect(gridInPolygon(rect, 0.1)).toHaveLength(600);
   });
 
-  it('the sun vector uses the scene axes of the 3D engine', () => {
+  it('the sun vector uses the same axes as the model: X along the building, Y up', () => {
     // the courtyard façade looks along −Z: a sun on its bearing, on the horizon, stands there
     const yard = sunVector(SITE.yardBearing, 0, SITE.yardBearing);
     expect(yard[0]).toBeCloseTo(0, 6);
